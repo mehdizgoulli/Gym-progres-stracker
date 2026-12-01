@@ -1,0 +1,197 @@
+# Delivery Plan — Sprints
+
+Sprint length: **2 weeks** (adjust to your availability; scope stays the same).
+Each sprint ends with: a demo of working software, CI green on `main`, and a short retro note
+appended at the bottom of the sprint section.
+
+Roles referenced below map to skills in `.claude/skills/`:
+**FS** fullstack-feature · **BE** backend-nestjs · **FE** frontend-nextjs · **QA** qa-testing ·
+**OPS** devops-pipeline · **SEC** security-review · **DOM** fitness-domain
+
+| Phase | Sprints | Outcome |
+|---|---|---|
+| 0. Foundation | S0 | Monorepo, tooling, CI, local Docker stack |
+| 1. Auth + training log | S1, S2, S3 | Secure accounts, exercises, templates, session logging |
+| 2. Strength dashboard | S4 | 1RM, volume, PRs on charts |
+| 3. Body metrics | S5 | Weight + measurements with trends |
+| 4. Nutrition | S6, S7 | Calculated targets, food search, daily log |
+| 5. Friends + sharing | S8 | Friend requests, per-category sharing |
+| 6. Production | S9 | Hardened VPS, CD pipeline, backups, monitoring |
+
+---
+
+## Sprint 0 — Foundation
+
+**Goal:** an empty but production-shaped skeleton where every later feature has an obvious home.
+
+- **OPS:** pnpm + Turborepo monorepo; `apps/api`, `apps/web`, `packages/shared`, shared tsconfig
+  and ESLint (typescript-eslint strict, import order, no-floating-promises); Prettier;
+  Husky + lint-staged + commitlint (conventional commits).
+- **OPS:** `infra/docker/docker-compose.yml` for dev (postgres:16 with healthcheck, api, web).
+  Multi-stage Dockerfiles for api and web, non-root user.
+- **OPS:** `ci.yml`: install (frozen lockfile, cache) → lint → typecheck → unit tests → build.
+  `security.yml`: CodeQL, gitleaks, `pnpm audit --audit-level=high`, Dependabot/Renovate config.
+  Branch protection on `main`: PR + green CI required.
+- **BE:** NestJS on Fastify; env schema with Zod (boot fails on invalid env); pino logger with
+  redaction; global exception filter (RFC 7807 problem+json); `/health` (liveness) and
+  `/health/ready` (DB check); helmet, strict CORS allowlist, global throttler; Prisma init.
+- **FE:** Next.js App Router with Tailwind + shadcn/ui; layout shell; security headers and CSP
+  in `next.config`; typed API client wrapper in `src/lib/api`.
+- **QA:** Vitest configured in all packages; Testcontainers harness for API integration tests;
+  Playwright skeleton with one smoke test; coverage thresholds set (start at 70%).
+- **SEC:** threat model v1 in `docs/adr/0001-threat-model.md`.
+
+**Done when:** `pnpm dev` starts the stack, `/health/ready` returns 200, CI runs on a PR and blocks
+merge when red.
+
+---
+
+## Sprint 1 — Authentication & user profile
+
+**Goal:** friends can join with an invite and log in securely.
+
+- **BE:** `User`, `RefreshToken`, `InviteCode`, `AuthEvent` models. Endpoints: register (with
+  invite code), login, refresh (rotation + reuse detection → revoke whole family), logout,
+  logout-all, me, update profile, change password. Argon2id hashing. Generic error on login
+  failure (no user enumeration). Stricter throttling on auth routes plus progressive delay after
+  failed attempts. `JwtAuthGuard` global by default with `@Public()` opt-out. `@CurrentUser()`
+  decorator. Admin CLI script to create invite codes.
+- **FE:** login, register, logout; in-memory access token with silent refresh; protected route
+  group `(app)`; profile form (display name, sex, birth date, height, timezone, unit system).
+- **QA:** unit tests for token service; integration tests for every auth flow including refresh
+  token reuse, expired tokens, invalid invite, rate limit; Playwright: register → login → logout.
+- **SEC:** run full `security-review` checklist on auth module; verify cookie flags; verify
+  no tokens in logs.
+
+**Done when:** a new user registers with an invite, logs in, refreshes silently, and a reused
+refresh token revokes the session family.
+
+---
+
+## Sprint 2 — Exercise library & workout templates
+
+**Goal:** users can build their training templates.
+
+- **BE:** `Exercise` (seeded global library + user custom exercises), `WorkoutTemplate`,
+  `TemplateExercise` with ordering. CRUD with ownership checks; global exercises are read-only.
+  Pagination and search on exercises.
+- **FE:** exercise picker (search, filter by muscle group, create custom); template editor with
+  drag-to-reorder, target sets/reps per exercise.
+- **DOM:** muscle group enum in `packages/shared`.
+- **QA:** IDOR tests (cannot edit someone else's template or custom exercise); E2E: create template.
+
+**Done when:** a user creates a "Push day" template with ordered exercises and targets.
+
+---
+
+## Sprint 3 — Session logging & PR detection
+
+**Goal:** the core loop — log a past session quickly, see what you did last time.
+
+- **BE:** `WorkoutSession`, `SetLog`, `PersonalRecord`. Start a session from a template (copied,
+  not linked for edits) or empty. Bulk save of sets in one transaction. Endpoint returning the
+  last performance per exercise. PR detection on save (best weight per rep count, best e1RM,
+  best session volume) — recomputed correctly when a session is edited or deleted.
+- **FE:** spreadsheet-like logging grid: date picker, keyboard navigation (Tab/Enter), previous
+  values shown as placeholders, add/remove sets and exercises on the fly, unsaved-change guard.
+  Session history list and detail view. PR badge after save.
+- **DOM:** e1RM (Epley, ignored above 12 reps), set volume, PR rules — pure functions with tests.
+- **QA:** property-based tests for calculations; integration test for PR recompute on edit/delete;
+  E2E: log a session from a template using only the keyboard.
+
+**Done when:** logging a 6-exercise session takes under 2 minutes and PRs are detected.
+
+---
+
+## Sprint 4 — Strength dashboard
+
+**Goal:** progress becomes visible.
+
+- **BE:** aggregate endpoints: e1RM trend per exercise, weekly volume (total and per muscle
+  group), PR timeline. Aggregations done in SQL (Prisma `groupBy` or typed raw tagged template),
+  date range params validated and capped.
+- **FE:** dashboard page: exercise selector + e1RM line chart, weekly volume bar chart, PR list.
+  Loading skeletons, empty states, accessible chart summaries.
+- **QA:** integration tests with seeded realistic data; snapshot of aggregate results.
+- **OPS:** first deploy to a **staging** environment (can be the same VPS, separate compose project).
+
+**Done when:** after 4 weeks of seeded data the charts show correct trends.
+
+---
+
+## Sprint 5 — Body weight & measurements
+
+- **BE:** `BodyMetric` with type enum; CRUD; trend endpoint with 7-day moving average for weight.
+- **FE:** quick-entry form, charts per metric, unit conversion in UI only.
+- **QA:** validation boundaries (no negative or absurd values), IDOR tests.
+
+**Done when:** user logs weight and waist weekly and sees smoothed trend lines.
+
+---
+
+## Sprint 6 — Nutrition targets
+
+**Goal:** the app computes personal calorie and macro targets.
+
+- **DOM:** Mifflin–St Jeor BMR, activity factors, goal adjustment, macro split — pure functions
+  in `packages/shared` with exhaustive tests.
+- **BE:** `NutritionGoal` with `validFrom` history; recompute automatically when a new body weight
+  is logged or profile changes; guard rails on minimum calories.
+- **FE:** onboarding step for activity level and goal; targets card explaining how they were computed.
+- **QA:** table-driven tests against hand-computed reference values.
+
+**Done when:** changing body weight updates today's targets and keeps history intact.
+
+---
+
+## Sprint 7 — Food search & daily log
+
+- **BE:** Open Food Facts client (server-side only, timeout, retry with backoff, circuit breaker,
+  response validated with Zod, descriptive User-Agent per their API terms). Cache selected foods
+  into `Food`. Custom foods. `FoodLog` CRUD by date and meal. `MealTemplate` (save and apply).
+  Daily totals endpoint.
+- **FE:** debounced food search, portion input in grams, daily log grouped by meal, progress rings
+  vs targets, "add saved meal" action.
+- **QA:** OFF client tested with recorded fixtures (no live calls in CI); E2E: log a full day.
+- **SEC:** treat OFF data as untrusted (validate, length-limit, never render as HTML).
+
+**Done when:** a full day of meals is logged in under 3 minutes with totals vs targets.
+
+---
+
+## Sprint 8 — Friends & sharing
+
+- **BE:** `Friendship` (request/accept/decline/remove, block), `SharingSettings`.
+  `FriendAccessPolicy` guard: accepted friendship AND category shared, checked on every read of
+  another user's data. Read-only friend endpoints reuse existing services with the policy.
+- **FE:** friends page, requests inbox, sharing toggles, friend profile view showing only shared
+  categories.
+- **QA:** authorization matrix test (stranger / pending / accepted × each category shared or not);
+  verify unsharing takes effect immediately.
+- **SEC:** dedicated review of every endpoint reachable with another user's id.
+
+**Done when:** the authorization matrix passes 100% and no friend endpoint allows writes.
+
+---
+
+## Sprint 9 — Production hardening & launch
+
+- **OPS:** VPS hardening script (SSH keys only, no root login, ufw 22/80/443, fail2ban,
+  unattended-upgrades). `docker-compose.prod.yml` with Caddy, read-only containers, resource
+  limits, internal network for Postgres. `deploy.yml`: build → Trivy scan (fail on HIGH/CRITICAL)
+  → push to GHCR with SHA tag → SSH deploy → `prisma migrate deploy` → health check → automatic
+  rollback to previous tag on failure. GitHub Environments with required approval for production.
+- **OPS:** nightly encrypted `pg_dump` (age) to off-site storage, 14 daily + 8 weekly retention,
+  **tested restore** documented in `docs/runbooks/restore.md`. Uptime monitoring + alert.
+- **BE:** optional TOTP 2FA; account data export (JSON) and account deletion.
+- **QA:** full regression E2E on staging; load smoke test (k6) on main endpoints.
+- **SEC:** final `security-review` across the whole app; securityheaders.com and SSL Labs grade A.
+
+**Done when:** production is live over HTTPS, a restore from backup has been performed
+successfully, and the deploy pipeline rolls back a deliberately broken release.
+
+---
+
+## Backlog (post-launch ideas)
+Progress photos (encrypted storage), barcode scanning, mobile-optimized live logging,
+plate calculator, deload suggestions, PWA offline mode.
