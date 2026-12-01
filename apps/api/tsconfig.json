@@ -1,0 +1,11 @@
+{
+  "extends": "@gym/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false
+  },
+  "include": ["src", "test", "prisma.config.ts", "vitest.config.ts", "vitest.int.config.ts"]
+}
