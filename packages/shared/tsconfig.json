@@ -1,0 +1,8 @@
+{
+  "extends": "@gym/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["src", "vitest.config.ts", "eslint.config.js"]
+}
