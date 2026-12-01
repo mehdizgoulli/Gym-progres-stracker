@@ -7,12 +7,14 @@ import type { FastifyReply } from 'fastify';
 import { HealthService } from './health.service.js';
 
 @ApiTags('health')
-@SkipThrottle()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
+  // Liveness is hit by container healthchecks and touches nothing; readiness queries the
+  // database, so it stays rate limited.
   @Get()
+  @SkipThrottle()
   @ApiOperation({ summary: 'Liveness probe: the process is up' })
   liveness(): HealthResponse {
     return { status: 'ok' };

@@ -18,3 +18,8 @@ updates:
     directories: [/infra/docker]
     schedule: { interval: weekly, day: monday }
     commit-message: { prefix: 'chore(docker)' }
+
+  - package-ecosystem: docker-compose
+    directory: /infra/docker
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: 'chore(docker)' }

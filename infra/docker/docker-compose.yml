@@ -5,7 +5,7 @@ name: gym-tracker-dev
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
       POSTGRES_USER: gym
       POSTGRES_PASSWORD: gym
@@ -53,7 +53,7 @@ services:
 
   caddy:
     profiles: [full]
-    image: caddy:2-alpine
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     volumes:
       - ../caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
     ports:
