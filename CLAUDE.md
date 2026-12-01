@@ -24,19 +24,19 @@ Registration is **invite-only** (invite codes). This is not a public SaaS.
 
 ## 2. Tech stack (do not change without an ADR in `docs/adr/`)
 
-| Layer | Choice |
-|---|---|
-| Monorepo | pnpm workspaces + Turborepo |
-| Language | TypeScript `strict: true` everywhere, no `any` |
-| Backend | NestJS (latest LTS-compatible), Fastify adapter |
-| ORM / DB | Prisma + PostgreSQL 16 |
-| Validation | Zod schemas in `packages/shared`, used by API (via a Zod validation pipe) and web forms |
-| Auth | Argon2id password hashing, short-lived JWT access token (15 min, kept in memory on the client), rotating refresh token (httpOnly, Secure, SameSite=Strict cookie) with reuse detection; optional TOTP 2FA |
-| Frontend | Next.js (App Router), React Server Components where useful, TanStack Query for client data, react-hook-form + Zod, Tailwind CSS + shadcn/ui, Recharts |
-| Testing | Vitest (unit, both apps), Supertest + Testcontainers (API integration), Playwright (E2E) |
-| Logging | pino (structured JSON, secrets redacted) |
-| CI/CD | GitHub Actions → images in GHCR → deploy to VPS via SSH + Docker Compose |
-| Runtime | Docker (non-root, multi-stage), Caddy reverse proxy (auto HTTPS), Postgres not publicly exposed |
+| Layer      | Choice                                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo   | pnpm workspaces + Turborepo                                                                                                                                                                               |
+| Language   | TypeScript `strict: true` everywhere, no `any`                                                                                                                                                            |
+| Backend    | NestJS (latest LTS-compatible), Fastify adapter                                                                                                                                                           |
+| ORM / DB   | Prisma + PostgreSQL 16                                                                                                                                                                                    |
+| Validation | Zod schemas in `packages/shared`, used by API (via a Zod validation pipe) and web forms                                                                                                                   |
+| Auth       | Argon2id password hashing, short-lived JWT access token (15 min, kept in memory on the client), rotating refresh token (httpOnly, Secure, SameSite=Strict cookie) with reuse detection; optional TOTP 2FA |
+| Frontend   | Next.js (App Router), React Server Components where useful, TanStack Query for client data, react-hook-form + Zod, Tailwind CSS + shadcn/ui, Recharts                                                     |
+| Testing    | Vitest (unit, both apps), Supertest + Testcontainers (API integration), Playwright (E2E)                                                                                                                  |
+| Logging    | pino (structured JSON, secrets redacted)                                                                                                                                                                  |
+| CI/CD      | GitHub Actions → images in GHCR → deploy to VPS via SSH + Docker Compose                                                                                                                                  |
+| Runtime    | Docker (non-root, multi-stage), Caddy reverse proxy (auto HTTPS), Postgres not publicly exposed                                                                                                           |
 
 ## 3. Repository layout
 
@@ -80,6 +80,7 @@ docs/                  SPRINTS.md, adr/, runbooks/
 - `BodyMetric` (userId, date, type, value)
 
 Conventions:
+
 - IDs: UUID v7. Timestamps: `createdAt`/`updatedAt` on every table.
 - Units stored canonically: **kg, cm, grams, kcal**. Conversion to lbs happens only in the UI.
 - Weights/macros: `Decimal` with fixed precision, never float.
@@ -112,19 +113,30 @@ pnpm test:int                  # API integration (needs Docker)
 pnpm test:e2e                  # Playwright
 pnpm --filter api prisma migrate dev --name <name>
 pnpm --filter api prisma studio
+docker compose -f infra/docker/docker-compose.yml --profile full up -d --build --wait
+                               # production-like stack behind Caddy on :8080 (used by CI E2E)
 ```
+
+Local facts (see `docs/adr/0002-toolchain-versions.md`):
+
+- API on `:3001`, every route under `/api/v1` (health: `/api/v1/health`, `/api/v1/health/ready`).
+  Web on `:3000` proxies `/api/*` to the API so the browser is always same-origin.
+- Dev Postgres on `localhost:5433` (override with `POSTGRES_HOST_PORT`).
+- The API is ESM (Nest 12): relative imports end in `.js`. The Prisma client is generated to
+  `apps/api/src/generated/prisma` (git-ignored) and is configured in `apps/api/prisma.config.ts`.
+- New dependencies with install scripts must be allowlisted in `pnpm-workspace.yaml` (`allowBuilds`).
 
 ## 7. Which skill to use
 
-| Task | Skill |
-|---|---|
-| Any new feature spanning DB → API → UI | `fullstack-feature` (orchestrates the others) |
-| NestJS modules, Prisma, auth, API design | `backend-nestjs` |
-| Next.js pages, components, forms, charts | `frontend-nextjs` |
-| Writing or reviewing tests | `qa-testing` |
-| Docker, CI/CD, deployment, backups, server | `devops-pipeline` |
-| Before merging anything touching auth, data access, input or infra | `security-review` |
-| 1RM, volume, PR detection, TDEE, macros, unit conversion | `fitness-domain` |
+| Task                                                               | Skill                                         |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| Any new feature spanning DB → API → UI                             | `fullstack-feature` (orchestrates the others) |
+| NestJS modules, Prisma, auth, API design                           | `backend-nestjs`                              |
+| Next.js pages, components, forms, charts                           | `frontend-nextjs`                             |
+| Writing or reviewing tests                                         | `qa-testing`                                  |
+| Docker, CI/CD, deployment, backups, server                         | `devops-pipeline`                             |
+| Before merging anything touching auth, data access, input or infra | `security-review`                             |
+| 1RM, volume, PR detection, TDEE, macros, unit conversion           | `fitness-domain`                              |
 
 ## 8. Definition of Done (every task)
 
