@@ -44,6 +44,16 @@ Roles referenced below map to skills in `.claude/skills/`:
 **Done when:** `pnpm dev` starts the stack, `/health/ready` returns 200, CI runs on a PR and blocks
 merge when red.
 
+**Retro (2026-12-01):**
+
+- Delivered: everything listed above (PR #1). Versions and trade-offs in ADR 0002, threat model
+  in ADR 0001. Health endpoints live under `/api/v1/health`.
+- Went well: running CI on a clean checkout caught three issues local runs hid (git-ignored
+  Prisma client needed before lint, empty `public/` dir not tracked, gitleaks permissions).
+- Learned: Next.js nonce CSP requires dynamic rendering; Next rewrites are frozen at build time,
+  so the containerized stack routes through Caddy exactly like production.
+- Carried to S1: CI migration-sync check (needs the first migration); slimmer API image.
+
 ---
 
 ## Sprint 1 — Authentication & user profile
