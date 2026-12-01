@@ -7,7 +7,7 @@
     "build": "prisma generate && nest build",
     "dev": "prisma generate && nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "start": "node dist/main.js",
-    "lint": "eslint .",
+    "lint": "prisma generate && eslint .",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "prisma generate && vitest run --coverage",
     "test:int": "prisma generate && vitest run --config vitest.int.config.ts",

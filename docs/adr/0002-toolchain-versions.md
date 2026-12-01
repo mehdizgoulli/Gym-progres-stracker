@@ -40,3 +40,11 @@ not the newest release and need a recorded reason.
   both in one dedicated PR.
 - The `effect` override in `pnpm-workspace.yaml` (security fix pulled in by Prisma's CLI) is
   removed once Prisma ships a fixed version.
+
+## GitHub plan limits (private repository, free plan)
+
+- **Branch protection / rulesets are unavailable**, so "PR + green CI before merge" on `main` is
+  a team convention, not enforced by GitHub. Enable it if the repo becomes public or moves to Pro.
+- **CodeQL and dependency review** need GitHub Advanced Security on private repos. Their jobs run
+  only when the repository is public (`!github.event.repository.private`). Meanwhile secret
+  scanning (gitleaks), `pnpm audit`, Trivy and Dependabot still run on every PR.
