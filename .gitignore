@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+apps/api/src/generated/
+apps/e2e/playwright-report/
+apps/e2e/test-results/
+next-env.d.ts
+*.log
+.DS_Store

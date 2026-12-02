@@ -8,15 +8,15 @@ Roles referenced below map to skills in `.claude/skills/`:
 **FS** fullstack-feature · **BE** backend-nestjs · **FE** frontend-nextjs · **QA** qa-testing ·
 **OPS** devops-pipeline · **SEC** security-review · **DOM** fitness-domain
 
-| Phase | Sprints | Outcome |
-|---|---|---|
-| 0. Foundation | S0 | Monorepo, tooling, CI, local Docker stack |
+| Phase                  | Sprints    | Outcome                                                |
+| ---------------------- | ---------- | ------------------------------------------------------ |
+| 0. Foundation          | S0         | Monorepo, tooling, CI, local Docker stack              |
 | 1. Auth + training log | S1, S2, S3 | Secure accounts, exercises, templates, session logging |
-| 2. Strength dashboard | S4 | 1RM, volume, PRs on charts |
-| 3. Body metrics | S5 | Weight + measurements with trends |
-| 4. Nutrition | S6, S7 | Calculated targets, food search, daily log |
-| 5. Friends + sharing | S8 | Friend requests, per-category sharing |
-| 6. Production | S9 | Hardened VPS, CD pipeline, backups, monitoring |
+| 2. Strength dashboard  | S4         | 1RM, volume, PRs on charts                             |
+| 3. Body metrics        | S5         | Weight + measurements with trends                      |
+| 4. Nutrition           | S6, S7     | Calculated targets, food search, daily log             |
+| 5. Friends + sharing   | S8         | Friend requests, per-category sharing                  |
+| 6. Production          | S9         | Hardened VPS, CD pipeline, backups, monitoring         |
 
 ---
 
@@ -43,6 +43,16 @@ Roles referenced below map to skills in `.claude/skills/`:
 
 **Done when:** `pnpm dev` starts the stack, `/health/ready` returns 200, CI runs on a PR and blocks
 merge when red.
+
+**Retro (2026-12-01):**
+
+- Delivered: everything listed above (PR #1). Versions and trade-offs in ADR 0002, threat model
+  in ADR 0001. Health endpoints live under `/api/v1/health`.
+- Went well: running CI on a clean checkout caught three issues local runs hid (git-ignored
+  Prisma client needed before lint, empty `public/` dir not tracked, gitleaks permissions).
+- Learned: Next.js nonce CSP requires dynamic rendering; Next rewrites are frozen at build time,
+  so the containerized stack routes through Caddy exactly like production.
+- Carried to S1: CI migration-sync check (needs the first migration); slimmer API image.
 
 ---
 
@@ -193,5 +203,6 @@ successfully, and the deploy pipeline rolls back a deliberately broken release.
 ---
 
 ## Backlog (post-launch ideas)
+
 Progress photos (encrypted storage), barcode scanning, mobile-optimized live logging,
 plate calculator, deload suggestions, PWA offline mode.

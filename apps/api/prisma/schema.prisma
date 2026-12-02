@@ -1,0 +1,13 @@
+// Source of truth for the domain model. See CLAUDE.md §4 for conventions:
+// UUID v7 ids, createdAt/updatedAt everywhere, Decimal for weights/macros, cascade from User.
+
+generator client {
+  provider             = "prisma-client"
+  output               = "../src/generated/prisma"
+  moduleFormat         = "esm"
+  importFileExtension  = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
