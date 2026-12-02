@@ -15,8 +15,12 @@ export interface ApiRequestOptions<TSchema extends z.ZodType> {
   signal?: AbortSignal;
 }
 
-/** Supplies the in-memory access token (wired by the auth provider in Sprint 1). */
-export type AccessTokenProvider = () => string | null;
+/** What the client needs from the session; implemented by SessionManager. */
+export interface RequestAuth {
+  getAccessToken(): string | null;
+  /** Gets a new access token, or null if the session has ended. */
+  refreshAccessToken(): Promise<string | null>;
+}
 
 export interface ApiClient {
   request<TSchema extends z.ZodType>(
@@ -25,24 +29,35 @@ export interface ApiClient {
   ): Promise<z.output<TSchema>>;
 }
 
+const UNAUTHORIZED = 401;
+
 export function createApiClient(
-  getAccessToken: AccessTokenProvider = () => null,
+  auth?: RequestAuth,
   fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): ApiClient {
   return {
     async request(path, { method = 'GET', body, schema, signal }) {
-      const headers = new Headers({ Accept: 'application/json' });
-      const token = getAccessToken();
-      if (token !== null) headers.set('Authorization', `Bearer ${token}`);
-      if (body !== undefined) headers.set('Content-Type', 'application/json');
+      const send = (token: string | null) => {
+        const headers = new Headers({ Accept: 'application/json' });
+        if (token !== null) headers.set('Authorization', `Bearer ${token}`);
+        if (body !== undefined) headers.set('Content-Type', 'application/json');
+        return fetchImpl(`${API_BASE_PATH}${path}`, {
+          method,
+          headers,
+          credentials: 'same-origin',
+          // Lets a token rotation finish, and its cookie be stored, if the page is being left.
+          keepalive: true,
+          body: body === undefined ? null : JSON.stringify(body),
+          signal: signal ?? null,
+        });
+      };
 
-      const response = await fetchImpl(`${API_BASE_PATH}${path}`, {
-        method,
-        headers,
-        credentials: 'same-origin',
-        body: body === undefined ? null : JSON.stringify(body),
-        signal: signal ?? null,
-      });
+      const token = auth?.getAccessToken() ?? null;
+      let response = await send(token);
+      if (response.status === UNAUTHORIZED && auth && token !== null) {
+        const renewed = await auth.refreshAccessToken();
+        if (renewed !== null) response = await send(renewed);
+      }
 
       const payload: unknown = await readJson(response);
       if (!response.ok) throw toApiError(response, payload);
@@ -70,5 +85,3 @@ function toApiError(response: Response, payload: unknown): ApiError {
     status: response.status,
   });
 }
-
-export const apiClient = createApiClient();
