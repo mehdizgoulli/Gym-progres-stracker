@@ -25,8 +25,8 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic === true) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const token = BEARER_TOKEN.exec(request.headers.authorization ?? '')?.[1];
-    const userId = token === undefined ? null : await this.accessTokens.verify(token);
+    const token = BEARER_TOKEN.exec(request.headers.authorization ?? '')?.[1] ?? '';
+    const userId = await this.accessTokens.verify(token);
     if (userId === null) throw new UnauthorizedError();
 
     request.user = { id: userId };
