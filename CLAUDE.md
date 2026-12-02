@@ -113,6 +113,7 @@ pnpm test:int                  # API integration (needs Docker)
 pnpm test:e2e                  # Playwright
 pnpm --filter api prisma migrate dev --name <name>
 pnpm --filter api prisma studio
+pnpm --filter api invite:create [--days 7]   # prints a single-use registration code
 docker compose -f infra/docker/docker-compose.yml --profile full up -d --build --wait
                                # production-like stack behind Caddy on :8080 (used by CI E2E)
 ```
@@ -121,6 +122,8 @@ Local facts (see `docs/adr/0002-toolchain-versions.md`):
 
 - API on `:3001`, every route under `/api/v1` (health: `/api/v1/health`, `/api/v1/health/ready`).
   Web on `:3000` proxies `/api/*` to the API so the browser is always same-origin.
+- `prisma migrate dev` does not regenerate the client in Prisma 7; run `prisma generate` after it
+  (the lint, typecheck, test, build and dev scripts already do). `pnpm dev` applies migrations.
 - Dev Postgres on `localhost:5433` (override with `POSTGRES_HOST_PORT`).
 - The API is ESM (Nest 12): relative imports end in `.js`. The Prisma client is generated to
   `apps/api/src/generated/prisma` (git-ignored) and is configured in `apps/api/prisma.config.ts`.

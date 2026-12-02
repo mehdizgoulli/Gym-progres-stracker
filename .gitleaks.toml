@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# Entry of the public common-password blocklist in packages/shared/src/schemas/password.ts.
+# Allowed by exact value, never by path, so a real secret in that file is still caught.
+[allowlist]
+description = "Common-password blocklist entry"
+regexes = ['''^qwertyuiop12$''']

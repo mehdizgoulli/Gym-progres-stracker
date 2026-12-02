@@ -1,3 +1,4 @@
+import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -42,6 +43,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
   });
+  await app.register(cookie);
   await app.register(helmet, {
     // The API only serves JSON; a locked-down CSP is safe. Swagger UI (dev only) needs inline assets.
     contentSecurityPolicy: config.isProduction

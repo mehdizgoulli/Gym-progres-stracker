@@ -20,19 +20,38 @@ services:
       timeout: 3s
       retries: 10
 
-  api:
+  # One-off: applies migrations, then exits. The API starts only if it succeeded.
+  migrate:
     profiles: [full]
-    build:
+    image: gym-tracker-dev-api
+    build: &api-build
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
+    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://gym:gym@postgres:5432/gym
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  api:
+    profiles: [full]
+    image: gym-tracker-dev-api
+    build: *api-build
     environment:
       NODE_ENV: production
       LOG_LEVEL: info
       DATABASE_URL: postgresql://gym:gym@postgres:5432/gym
       CORS_ORIGINS: http://localhost:8080
+      # Local stack only; production gets a random secret from its own env file.
+      JWT_ACCESS_SECRET: dev-only-secret-change-me-dev-only-secret
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

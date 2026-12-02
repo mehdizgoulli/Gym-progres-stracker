@@ -6,6 +6,7 @@ import { parseEnv } from './env.schema.js';
 const base = {
   DATABASE_URL: 'postgresql://u:p@localhost/db',
   CORS_ORIGINS: 'http://localhost:3000',
+  JWT_ACCESS_SECRET: 'x'.repeat(32),
 };
 
 describe('AppConfig', () => {

@@ -22,6 +22,15 @@ pnpm dev
 - API: http://localhost:3001/api/v1/health/ready, Swagger UI at `/api/v1/docs` (non-production only)
 - Postgres: `localhost:5433` (user/password/db `gym`)
 
+Registration needs an invite code. Create one (printed once, single use):
+
+```bash
+pnpm --filter api invite:create
+```
+
+After pulling changes, compare your `.env` files with the `.env.example` files: the API refuses to
+start and names the variable if one is missing.
+
 ## Checks
 
 ```bash
