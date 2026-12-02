@@ -1,8 +1,8 @@
 import type { RegisterInput } from '@gym/shared';
 import { Injectable } from '@nestjs/common';
 
+import { UNIQUE_VIOLATION, isPrismaError } from '../../common/errors/prisma-errors.js';
 import type { AuthEventType } from '../../generated/prisma/client.js';
-import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 export interface NewRefreshToken {
@@ -62,7 +62,7 @@ export class AuthRepository {
         return { status: 'created', userId: id };
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      if (isPrismaError(error, UNIQUE_VIOLATION)) {
         return { status: 'email_taken' };
       }
       throw error;
