@@ -49,7 +49,7 @@ test('create a "Push day" template, reorder it with keyboard and mouse, edit and
 
   // Everything, including order and targets, must come back from the server.
   await page.reload();
-  await page.getByRole('link', { name: 'Push day' }).click();
+  await page.getByRole('link', { name: 'Push day', exact: true }).click();
   await expect(rows).toContainText(['Triceps pushdown', 'Barbell bench press', 'Landmine press']);
   await expect(page.getByLabel(/^Sets for Barbell bench press/)).toHaveValue('5');
 
