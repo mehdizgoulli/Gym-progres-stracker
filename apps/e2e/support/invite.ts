@@ -1,15 +1,32 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import type { ExecFileSyncOptionsWithStringEncoding } from 'node:child_process';
 import { resolve } from 'node:path';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
-const DEV_COMMAND = 'pnpm --silent --filter api invite:create';
 
-/** Uses the real admin CLI. CI points E2E_INVITE_COMMAND at the API container. */
+/** Uses the real admin CLI: in the API container when E2E_STACK=docker, else in the workspace. */
 export function createInviteCode(): string {
-  const command = process.env.E2E_INVITE_COMMAND ?? DEV_COMMAND;
-  return execSync(command, {
+  const options: ExecFileSyncOptionsWithStringEncoding = {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
-  }).trim();
+  };
+
+  const output =
+    process.env.E2E_STACK === 'docker'
+      ? execFileSync(
+          'docker',
+          [
+            'compose',
+            '--file=infra/docker/docker-compose.yml',
+            'exec',
+            '-T',
+            'api',
+            'node',
+            'dist/cli/create-invite.js',
+          ],
+          options,
+        )
+      : execFileSync('pnpm', ['--silent', '--filter', 'api', 'invite:create'], options);
+  return output.trim();
 }

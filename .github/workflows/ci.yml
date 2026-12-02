@@ -71,7 +71,7 @@ jobs:
         env:
           CI: 'true'
           E2E_BASE_URL: http://localhost:8080
-          E2E_INVITE_COMMAND: docker compose -f infra/docker/docker-compose.yml exec -T api node dist/cli/create-invite.js
+          E2E_STACK: docker
       - name: Stack logs on failure
         if: failure()
         run: docker compose -f infra/docker/docker-compose.yml --profile full logs --no-color
