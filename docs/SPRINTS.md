@@ -128,6 +128,15 @@ refresh token revokes the session family.
 
 **Done when:** logging a 6-exercise session takes under 2 minutes and PRs are detected.
 
+**Retro (2026-12-02):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0005.
+- Added beyond the plan: warm-up sets, which count for neither volume nor records.
+- Learned: the form library moved focus a moment after Enter, so fast typing landed in the wrong cell.
+  Only the E2E test typing at full speed showed it; the unit test now types without pauses too.
+- Known limits: the browser's back button does not ask about unsaved sets, and unweighted exercises
+  (pull-ups without added load) have no records. "Under 2 minutes" still needs a real-life check.
+
 ---
 
 ## Sprint 4 — Strength dashboard
@@ -223,3 +232,15 @@ successfully, and the deploy pipeline rolls back a deliberately broken release.
 
 Progress photos (encrypted storage), barcode scanning, mobile-optimized live logging,
 plate calculator, deload suggestions, PWA offline mode.
+
+Ideas collected during the sprints; sorted at the end of each one (now, later or never). An idea only
+jumps the queue if it changes the data we store.
+
+- Design sprint between S8 and S9: colours, dark mode, phone layout, charts.
+- Put the app online for 2 or 3 friends after S4, to learn from real use.
+- Rest timer between sets.
+- Weight suggestions ("last time 80 kg × 8, try 82.5").
+- Training streaks and a calendar.
+- Friendly challenges between friends.
+- "Most reps" records for bodyweight exercises.
+- Screen to rename or delete custom exercises.
