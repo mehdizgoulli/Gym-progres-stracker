@@ -1,0 +1,78 @@
+'use client';
+
+import type { WorkoutTemplateSummary } from '@gym/shared';
+import Link from 'next/link';
+
+import { FormError } from '@/components/form-field';
+import { QueryError } from '@/components/query-error';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { errorMessage } from '@/lib/form-errors';
+
+import { useDeleteTemplate, useTemplates } from '../hooks';
+
+export function TemplateList() {
+  const query = useTemplates();
+  if (query.isPending) return <Skeleton className="h-24 w-full" />;
+  if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
+
+  const templates = query.data.pages.flatMap((page) => page.items);
+  if (templates.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No templates yet. Create one for each workout you repeat, such as “Push day”.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <ul aria-label="Templates" className="divide-y rounded-md border">
+        {templates.map((template) => (
+          <TemplateItem key={template.id} template={template} />
+        ))}
+      </ul>
+      {query.hasNextPage && (
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
+          Show more
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function TemplateItem({ template }: { template: WorkoutTemplateSummary }) {
+  const remove = useDeleteTemplate();
+  const { id, name, exerciseCount } = template;
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+      <Link
+        href={`/workouts/templates/${id}`}
+        className="min-w-0 flex-1 font-medium break-words hover:underline"
+      >
+        {name}
+      </Link>
+      <span className="text-sm text-muted-foreground">
+        {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'}
+      </span>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`Delete ${name}`}
+        disabled={remove.isPending}
+        onClick={() => {
+          if (window.confirm(`Delete the template “${name}”?`)) remove.mutate(id);
+        }}
+      >
+        Delete
+      </Button>
+      <FormError message={remove.isError ? errorMessage(remove.error) : undefined} />
+    </li>
+  );
+}
