@@ -8,6 +8,16 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     commit-message: { prefix: 'chore(deps)' }
+    # Majors held back on purpose; see docs/adr/0002-toolchain-versions.md.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
@@ -18,8 +28,16 @@ updates:
     directories: [/infra/docker]
     schedule: { interval: weekly, day: monday }
     commit-message: { prefix: 'chore(docker)' }
+    # Node stays on the 24 LTS line (ADR 0002).
+    ignore:
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker-compose
     directory: /infra/docker
     schedule: { interval: weekly, day: monday }
     commit-message: { prefix: 'chore(docker)' }
+    # A PostgreSQL major upgrade needs a planned data migration.
+    ignore:
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']
