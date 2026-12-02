@@ -57,7 +57,7 @@ export class ExercisesController {
 
   @Delete(':id')
   @HttpCode(204)
-  @ApiOperation({ summary: 'Delete a custom exercise that no template uses' })
+  @ApiOperation({ summary: 'Delete a custom exercise that no template or workout uses' })
   delete(
     @CurrentUser() user: AuthUser,
     @Param(new ZodValidationPipe(idParamSchema)) { id }: IdParam,

@@ -41,7 +41,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   app.enableCors({
     origin: config.get('CORS_ORIGINS'),
     credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
   await app.register(cookie);
   await app.register(helmet, {

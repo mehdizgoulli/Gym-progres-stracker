@@ -21,6 +21,7 @@ export default defineConfig({
         'src/prisma/prisma.service.ts',
         'src/**/*.repository.ts',
         'src/**/*.mapper.ts',
+        'src/modules/workout-sessions/rebuild-records.ts',
         'src/**/*.guard.ts',
         'src/**/*.decorator.ts',
         'src/modules/auth/refresh-cookie.ts',

@@ -10,5 +10,6 @@ import { WorkoutTemplatesService } from './workout-templates.service.js';
   imports: [ExercisesModule],
   controllers: [WorkoutTemplatesController],
   providers: [WorkoutTemplatesService, WorkoutTemplatesRepository],
+  exports: [WorkoutTemplatesService],
 })
 export class WorkoutTemplatesModule {}

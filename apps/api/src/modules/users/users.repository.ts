@@ -1,6 +1,7 @@
 import type { UpdateProfileInput, UserProfile } from '@gym/shared';
 import { Injectable } from '@nestjs/common';
 
+import { fromIsoDate } from '../../common/dates/iso-date.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 import { toUserProfile, userProfileSelect } from './user-profile.mapper.js';
@@ -25,7 +26,7 @@ export class UsersRepository {
         displayName: input.displayName,
         sex: input.sex,
         birthDate:
-          typeof input.birthDate === 'string' ? new Date(input.birthDate) : input.birthDate,
+          typeof input.birthDate === 'string' ? fromIsoDate(input.birthDate) : input.birthDate,
         heightCm: input.heightCm,
         timezone: input.timezone,
         unitSystem: input.unitSystem,
