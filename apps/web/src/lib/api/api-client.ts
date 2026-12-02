@@ -5,7 +5,7 @@ import { ApiError } from './api-error';
 
 export const API_BASE_PATH = '/api/v1';
 
-type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiRequestOptions<TSchema extends z.ZodType> {
   method?: HttpMethod;

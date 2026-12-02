@@ -1,18 +1,16 @@
 import { cmToInches, inchesToCm } from '@gym/shared';
 import type { UnitSystem } from '@gym/shared';
 
-const DECIMAL = /^\d{1,3}([.,]\d+)?$/;
+import { parseDecimal } from '@/lib/parse-decimal';
 
 export function formatHeight(heightCm: number | null, units: UnitSystem): string {
-  if (heightCm === null) return '';
+  if (heightCm === null || Number.isNaN(heightCm)) return '';
   return String(units === 'METRIC' ? heightCm : cmToInches(heightCm));
 }
 
-/** Accepts a dot or a comma. Returns cm, null when empty, or NaN (which the shared schema rejects). */
+/** Centimetres from text in the user's unit; null when empty, NaN when invalid. */
 export function parseHeight(text: string, units: UnitSystem): number | null {
-  const trimmed = text.trim();
-  if (trimmed === '') return null;
-  if (!DECIMAL.test(trimmed)) return Number.NaN;
-  const value = Number(trimmed.replace(',', '.'));
-  return units === 'METRIC' ? value : inchesToCm(value);
+  const value = parseDecimal(text);
+  if (value === null || Number.isNaN(value) || units === 'METRIC') return value;
+  return inchesToCm(value);
 }

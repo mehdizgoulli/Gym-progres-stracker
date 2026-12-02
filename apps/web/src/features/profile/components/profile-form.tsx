@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormError, FormField } from '@/components/form-field';
+import { NumberInput } from '@/components/number-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -14,8 +15,7 @@ import { sessionManager } from '@/lib/auth/session';
 import { applyApiError } from '@/lib/form-errors';
 
 import { updateProfile } from '../api';
-
-import { HeightInput } from './height-input';
+import { formatHeight, parseHeight } from '../height';
 
 const FIELDS = ['displayName', 'sex', 'birthDate', 'heightCm', 'timezone', 'unitSystem'] as const;
 
@@ -100,11 +100,13 @@ export function ProfileForm({ user }: { user: UserProfile }) {
             control={form.control}
             name="heightCm"
             render={({ field }) => (
-              <HeightInput
+              <NumberInput
+                // The form holds centimetres, so switching units only changes the text shown.
                 key={units}
-                units={units}
-                valueCm={field.value}
-                onChange={field.onChange}
+                value={field.value ?? null}
+                toText={(value) => formatHeight(value, units)}
+                fromText={(text) => parseHeight(text, units)}
+                onValueChange={field.onChange}
                 onBlur={field.onBlur}
                 {...control}
               />

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
 import { FormError, FormField } from '@/components/form-field';
+import { SortableList } from '@/components/sortable-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ExercisePicker } from '@/features/exercises';
@@ -17,7 +18,6 @@ import { applyApiError } from '@/lib/form-errors';
 import { useSaveTemplate } from '../hooks';
 
 import { SortableExercise } from './sortable-exercise';
-import { SortableList } from './sortable-list';
 
 const DEFAULT_TARGETS = { targetSets: 3, targetReps: 10 };
 const WORKOUTS_PATH = '/workouts';

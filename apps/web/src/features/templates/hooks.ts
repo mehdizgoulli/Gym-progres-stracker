@@ -1,7 +1,7 @@
 import type { CreateWorkoutTemplateInput } from '@gym/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { ApiError } from '@/lib/api/api-error';
+import { retryUnlessClientError } from '@/lib/api/retry';
 
 import { deleteTemplate, fetchTemplate, fetchTemplates, saveTemplate } from './api';
 
@@ -23,8 +23,7 @@ export function useTemplate(id: string) {
   return useQuery({
     queryKey: templateKeys.detail(id),
     queryFn: ({ signal }) => fetchTemplate(id, signal),
-    // A 4xx will not get better by asking again.
-    retry: (failures, error) => failures < 1 && !(error instanceof ApiError && error.status < 500),
+    retry: retryUnlessClientError,
   });
 }
 
