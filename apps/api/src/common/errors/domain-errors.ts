@@ -48,3 +48,23 @@ export class ValidationError extends DomainError {
     this.name = 'ValidationError';
   }
 }
+
+export class UnauthorizedError extends DomainError {
+  readonly status = 401;
+  readonly title = 'Unauthorized';
+
+  constructor(message = 'Authentication required') {
+    super(message);
+    this.name = 'UnauthorizedError';
+  }
+}
+
+export class TooManyAttemptsError extends DomainError {
+  readonly status = 429;
+  readonly title = 'Too Many Requests';
+
+  constructor(readonly retryAfterSeconds: number) {
+    super('Too many attempts, try again later');
+    this.name = 'TooManyAttemptsError';
+  }
+}

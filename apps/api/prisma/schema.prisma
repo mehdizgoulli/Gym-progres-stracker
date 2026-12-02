@@ -11,3 +11,97 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum UnitSystem {
+  METRIC
+  IMPERIAL
+}
+
+enum AuthEventType {
+  REGISTERED
+  LOGIN_SUCCEEDED
+  LOGIN_FAILED
+  LOGOUT
+  LOGOUT_ALL
+  PASSWORD_CHANGED
+  REFRESH_REUSE
+}
+
+model User {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  /// Always stored lowercase (normalized by the shared Zod schema).
+  email        String     @unique @db.VarChar(254)
+  passwordHash String     @map("password_hash")
+  displayName  String     @map("display_name") @db.VarChar(50)
+  sex          Sex?
+  birthDate    DateTime?  @map("birth_date") @db.Date
+  heightCm     Decimal?   @map("height_cm") @db.Decimal(4, 1)
+  timezone     String     @default("UTC") @db.VarChar(64)
+  unitSystem   UnitSystem @default(METRIC) @map("unit_system")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  refreshTokens RefreshToken[]
+  authEvents    AuthEvent[]
+  inviteCode    InviteCode?
+
+  @@map("users")
+}
+
+/// One row per issued token. Rotation revokes the row and adds another in the same family.
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  /// SHA-256 of the opaque token; the token itself is never stored.
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+/// Single-use registration code, created by the admin CLI only.
+model InviteCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  codeHash  String    @unique @map("code_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  usedById  String?   @unique @map("used_by_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // usedAt survives user deletion, so a code can never be used twice.
+  usedBy User? @relation(fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@map("invite_codes")
+}
+
+/// Security audit trail. Failed logins keep only a hash of the attempted email.
+model AuthEvent {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  userId    String?       @map("user_id") @db.Uuid
+  type      AuthEventType
+  emailHash String?       @map("email_hash") @db.Char(64)
+  ip        String?       @db.VarChar(45)
+  userAgent String?       @map("user_agent") @db.VarChar(255)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([emailHash, createdAt])
+  @@map("auth_events")
+}

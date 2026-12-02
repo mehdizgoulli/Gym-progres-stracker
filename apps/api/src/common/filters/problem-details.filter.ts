@@ -5,7 +5,7 @@ import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { Prisma } from '../../generated/prisma/client.js';
-import { DomainError, ValidationError } from '../errors/domain-errors.js';
+import { DomainError, TooManyAttemptsError, ValidationError } from '../errors/domain-errors.js';
 
 const PRISMA_STATUS: Readonly<Record<string, HttpStatus>> = {
   P2002: HttpStatus.CONFLICT,
@@ -31,6 +31,10 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (problem.status >= 500) {
       this.logger.error({ err: exception, requestId: request.id }, 'Unhandled error');
+    }
+
+    if (exception instanceof TooManyAttemptsError) {
+      void reply.header('retry-after', exception.retryAfterSeconds);
     }
 
     void reply.status(problem.status).header('content-type', PROBLEM_CONTENT_TYPE).send(problem);

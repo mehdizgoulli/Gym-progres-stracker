@@ -19,6 +19,12 @@ export default defineConfig({
         // Thin HTTP/DB adapters: covered by the Testcontainers integration suite instead.
         'src/**/*.controller.ts',
         'src/prisma/prisma.service.ts',
+        'src/**/*.repository.ts',
+        'src/**/*.mapper.ts',
+        'src/**/*.guard.ts',
+        'src/**/*.decorator.ts',
+        'src/modules/auth/refresh-cookie.ts',
+        'src/cli/**',
       ],
       thresholds: { lines: 70, branches: 70, functions: 70, statements: 70 },
     },

@@ -11,10 +11,21 @@ export async function setup(project: TestProject): Promise<void> {
   container = await new PostgreSqlContainer('postgres:16-alpine').start();
   const databaseUrl = container.getConnectionUri();
 
-  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
-    env: { ...process.env, DATABASE_URL: databaseUrl },
-    stdio: 'inherit',
-  });
+  const prisma = (...args: string[]) => {
+    execFileSync('pnpm', ['exec', 'prisma', ...args], {
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+      stdio: 'inherit',
+    });
+  };
+  prisma('migrate', 'deploy');
+  // Fails the run if schema.prisma was edited without creating a migration.
+  prisma(
+    'migrate',
+    'diff',
+    '--from-config-datasource',
+    '--to-schema=prisma/schema.prisma',
+    '--exit-code',
+  );
 
   project.provide('databaseUrl', databaseUrl);
 }

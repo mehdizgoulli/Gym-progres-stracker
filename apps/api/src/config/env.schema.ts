@@ -6,6 +6,8 @@ const commaSeparatedUrls = z
   .transform((value) => value.split(',').map((origin) => origin.trim()))
   .pipe(z.array(z.url()).min(1));
 
+const JWT_SECRET_MIN_LENGTH = 32;
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
@@ -14,6 +16,7 @@ export const envSchema = z.object({
     error: 'must be a postgres:// or postgresql:// connection string',
   }),
   CORS_ORIGINS: commaSeparatedUrls,
+  JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(120),
 });
