@@ -13,13 +13,18 @@ const EMAIL_MAX_LENGTH = 254;
 const TIMEZONE_MAX_LENGTH = 64;
 const EARLIEST_BIRTH_DATE = '1900-01-01';
 
-export const emailSchema = z.string().trim().toLowerCase().max(EMAIL_MAX_LENGTH).pipe(z.email());
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(EMAIL_MAX_LENGTH)
+  .pipe(z.email({ error: 'Enter a valid email address' }));
 
 export const displayNameSchema = z
   .string()
   .trim()
-  .min(1)
-  .max(DISPLAY_NAME_MAX_LENGTH)
+  .min(1, { error: 'Enter a display name' })
+  .max(DISPLAY_NAME_MAX_LENGTH, { error: `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters` })
   .regex(/^\P{Cc}+$/u, { error: 'Must not contain control characters' });
 
 /** IANA names only ("Africa/Tunis"); fixed offsets would be wrong across DST changes. */

@@ -17,6 +17,8 @@ records the choices made while building it.
   4 s, 8 s… capped at 60 s. The cap is low so that nobody can lock a friend out; a 12-character
   minimum makes the remaining guess rate harmless. Unknown emails behave identically. This is in
   addition to 10 requests per minute per IP on password routes.
+- **Refresh uses only the global rate limit.** Every page load costs one refresh and friends may share
+  an IP, while a 256-bit token cannot be guessed, so a stricter limit would only hurt real users.
 - **Invite codes and refresh tokens are stored as SHA-256.** They are 256-bit random values, so a
   slow hash adds nothing. A code stays used even after its user is deleted.
 - **Failed logins store a hash of the email**, not the email, since people mistype passwords into

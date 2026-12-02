@@ -47,8 +47,8 @@ const SINGLE_REPEATED_CHARACTER = /^(.)\1*$/su;
 
 export const newPasswordSchema = z
   .string()
-  .min(PASSWORD_MIN_LENGTH)
-  .max(PASSWORD_MAX_LENGTH)
+  .min(PASSWORD_MIN_LENGTH, { error: `Use at least ${PASSWORD_MIN_LENGTH} characters` })
+  .max(PASSWORD_MAX_LENGTH, { error: `Use at most ${PASSWORD_MAX_LENGTH} characters` })
   .refine(
     (password) =>
       !COMMON_PASSWORDS.has(password.toLowerCase()) && !SINGLE_REPEATED_CHARACTER.test(password),
@@ -56,4 +56,7 @@ export const newPasswordSchema = z
   );
 
 /** For verifying an existing password: only bounded, so policy changes never lock anyone out. */
-export const existingPasswordSchema = z.string().min(1).max(PASSWORD_MAX_LENGTH);
+export const existingPasswordSchema = z
+  .string()
+  .min(1, { error: 'Enter your password' })
+  .max(PASSWORD_MAX_LENGTH, { error: `Use at most ${PASSWORD_MAX_LENGTH} characters` });

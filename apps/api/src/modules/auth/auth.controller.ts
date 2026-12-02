@@ -18,7 +18,6 @@ import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './refre
 const ONE_MINUTE_MS = 60_000;
 /** Per IP. Routes that verify or create a password are the brute-force targets. */
 const PASSWORD_ROUTE_LIMIT = { default: { ttl: ONE_MINUTE_MS, limit: 10 } };
-const REFRESH_ROUTE_LIMIT = { default: { ttl: ONE_MINUTE_MS, limit: 30 } };
 const USER_AGENT_MAX_LENGTH = 255;
 
 @ApiTags('auth')
@@ -57,7 +56,6 @@ export class AuthController {
   @Public()
   @UseGuards(OriginGuard)
   @HttpCode(200)
-  @Throttle(REFRESH_ROUTE_LIMIT)
   @Header('cache-control', 'no-store')
   @ApiOperation({ summary: 'Rotate the refresh cookie and get a new access token' })
   async refresh(

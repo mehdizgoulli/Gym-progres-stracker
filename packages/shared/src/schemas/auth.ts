@@ -6,7 +6,11 @@ import { displayNameSchema, emailSchema, timezoneSchema, userProfileSchema } fro
 const INVITE_CODE_MAX_LENGTH = 64;
 
 export const registerSchema = z.object({
-  inviteCode: z.string().trim().min(1).max(INVITE_CODE_MAX_LENGTH),
+  inviteCode: z
+    .string()
+    .trim()
+    .min(1, { error: 'Enter your invite code' })
+    .max(INVITE_CODE_MAX_LENGTH, { error: 'This invite code is too long' }),
   email: emailSchema,
   displayName: displayNameSchema,
   password: newPasswordSchema,
