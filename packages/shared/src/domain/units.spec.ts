@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HEIGHT_CM_MAX, HEIGHT_CM_MIN } from '../schemas/user.js';
 
-import { cmToInches, inchesToCm } from './units.js';
+import { cmToInches, inchesToCm, kgToLb, lbToKg } from './units.js';
 
 describe('length conversion', () => {
   it.each([
@@ -26,5 +26,25 @@ describe('length conversion', () => {
   it.each([-1, Number.NaN, Infinity])('throws on %s', (value) => {
     expect(() => cmToInches(value)).toThrow(RangeError);
     expect(() => inchesToCm(value)).toThrow(RangeError);
+  });
+});
+
+describe('weight conversion', () => {
+  it.each([
+    [45, 20.41],
+    [135, 61.23],
+    [132.5, 60.1],
+    [0, 0],
+  ])('%s lb is %s kg', (lb, kg) => {
+    expect(lbToKg(lb)).toBe(kg);
+  });
+
+  it('gives back exactly what was typed, for every half pound up to 1000', () => {
+    for (let lb = 0; lb <= 1000; lb += 0.5) expect(kgToLb(lbToKg(lb))).toBe(lb);
+  });
+
+  it('throws on invalid weights', () => {
+    expect(() => kgToLb(-1)).toThrow(RangeError);
+    expect(() => lbToKg(Number.NaN)).toThrow(RangeError);
   });
 });

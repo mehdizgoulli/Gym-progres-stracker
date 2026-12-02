@@ -1,3 +1,6 @@
+export * from './domain/dates.js';
+export * from './domain/personal-records.js';
+export * from './domain/strength.js';
 export * from './domain/units.js';
 export * from './http/problem.js';
 export * from './schemas/auth.js';
@@ -6,4 +9,5 @@ export * from './schemas/exercise.js';
 export * from './schemas/health.js';
 export * from './schemas/password.js';
 export * from './schemas/user.js';
+export * from './schemas/workout-session.js';
 export * from './schemas/workout-template.js';
