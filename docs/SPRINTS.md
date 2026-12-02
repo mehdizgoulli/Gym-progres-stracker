@@ -76,6 +76,15 @@ merge when red.
 **Done when:** a new user registers with an invite, logs in, refreshes silently, and a reused
 refresh token revokes the session family.
 
+**Retro (2026-12-02):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0003.
+- Added beyond the plan: change-password and log-out-everywhere on the profile page, and a check that
+  fails the integration run when `schema.prisma` and the migrations drift apart.
+- Learned: strict refresh-token reuse detection needs cross-tab locking in the client, and a tight
+  rate limit on refresh hurts real users because every page load uses one.
+- Carried over: slimmer API image; `AuthEvent` retention policy (S9).
+
 ---
 
 ## Sprint 2 — Exercise library & workout templates
