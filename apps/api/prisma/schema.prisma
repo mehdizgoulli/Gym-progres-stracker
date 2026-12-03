@@ -49,6 +49,8 @@ model User {
   refreshTokens RefreshToken[]
   authEvents    AuthEvent[]
   inviteCode    InviteCode?
+  exercises     Exercise[]
+  templates     WorkoutTemplate[]
 
   @@map("users")
 }
@@ -104,4 +106,76 @@ model AuthEvent {
   @@index([userId, createdAt])
   @@index([emailHash, createdAt])
   @@map("auth_events")
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  CORE
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+}
+
+enum LoadType {
+  EXTERNAL
+  BODYWEIGHT
+}
+
+/// No owner: global library, read-only, maintained through migrations. Owner: custom exercise.
+model Exercise {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  ownerId     String?     @map("owner_id") @db.Uuid
+  name        String      @db.VarChar(80)
+  muscleGroup MuscleGroup @map("muscle_group")
+  loadType    LoadType    @map("load_type")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner             User?              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  templateExercises TemplateExercise[]
+
+  @@unique([ownerId, name])
+  @@index([name, id])
+  @@map("exercises")
+}
+
+model WorkoutTemplate {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises TemplateExercise[]
+
+  @@index([userId, name, id])
+  @@map("workout_templates")
+}
+
+model TemplateExercise {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  templateId String   @map("template_id") @db.Uuid
+  exerciseId String   @map("exercise_id") @db.Uuid
+  position   Int      @db.SmallInt
+  targetSets Int      @map("target_sets") @db.SmallInt
+  targetReps Int      @map("target_reps") @db.SmallInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  template WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  // Blocks deleting an exercise in use. Made DEFERRABLE in SQL (Prisma cannot express it) so that
+  // deleting a user can still cascade through their exercises and templates.
+  exercise Exercise        @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+
+  @@unique([templateId, position])
+  @@unique([templateId, exerciseId])
+  @@index([exerciseId])
+  @@map("template_exercises")
 }

@@ -72,7 +72,7 @@ docs/                  SPRINTS.md, adr/, runbooks/
 - `User` (email, passwordHash, displayName, sex, birthDate, heightCm, activityLevel, goal,
   timezone, unitSystem) · `RefreshToken` (hashed, family, revokedAt) · `InviteCode` · `AuthEvent` (audit)
 - `Friendship` (requesterId, addresseeId, status) · `SharingSettings` (per-category booleans)
-- `Exercise` (name, muscleGroup, isCustom, ownerId?) · `WorkoutTemplate` → `TemplateExercise`
+- `Exercise` (name, muscleGroup, loadType, ownerId? — none means global library) · `WorkoutTemplate` → `TemplateExercise`
 - `WorkoutSession` (userId, date, templateId?, notes) → `SetLog` (exerciseId, setNumber, weightKg, reps, rpe?)
 - `PersonalRecord` (userId, exerciseId, type, value, setLogId, achievedAt)
 - `Food` (offCode?, name, per-100 g macros, source, createdById?) · `MealTemplate` → `MealTemplateItem`

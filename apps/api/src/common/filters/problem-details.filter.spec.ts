@@ -72,8 +72,8 @@ describe('ProblemDetailsFilter', () => {
   });
 
   it('maps an unmapped Prisma error code to 500', () => {
-    const error = new Prisma.PrismaClientKnownRequestError('Foreign key failed', {
-      code: 'P2003',
+    const error = new Prisma.PrismaClientKnownRequestError('Raw query failed', {
+      code: 'P2010',
       clientVersion: 'test',
     });
     expect(run(error).status).toBe(500);

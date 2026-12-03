@@ -6,10 +6,16 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { Prisma } from '../../generated/prisma/client.js';
 import { DomainError, TooManyAttemptsError, ValidationError } from '../errors/domain-errors.js';
+import {
+  FOREIGN_KEY_VIOLATION,
+  RECORD_NOT_FOUND,
+  UNIQUE_VIOLATION,
+} from '../errors/prisma-errors.js';
 
 const PRISMA_STATUS: Readonly<Record<string, HttpStatus>> = {
-  P2002: HttpStatus.CONFLICT,
-  P2025: HttpStatus.NOT_FOUND,
+  [UNIQUE_VIOLATION]: HttpStatus.CONFLICT,
+  [FOREIGN_KEY_VIOLATION]: HttpStatus.CONFLICT,
+  [RECORD_NOT_FOUND]: HttpStatus.NOT_FOUND,
 };
 
 /**
