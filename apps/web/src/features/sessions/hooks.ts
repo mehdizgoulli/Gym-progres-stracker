@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { PROGRESS_QUERY_KEY } from '@/lib/api/query-keys';
 import { retryUnlessClientError } from '@/lib/api/retry';
 
 import {
@@ -57,7 +58,10 @@ export function useSaveSession(id: string | undefined) {
     mutationFn: (input: SaveWorkoutSessionInput) => saveSession(id, input),
     onSuccess: async (session) => {
       // One session can change the records shown on others, so everything is stale.
-      await queryClient.invalidateQueries({ queryKey: sessionKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: sessionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: PROGRESS_QUERY_KEY }),
+      ]);
       queryClient.setQueryData(sessionKeys.detail(session.id), session);
     },
   });
@@ -69,6 +73,9 @@ export function useDeleteSession() {
     mutationFn: deleteSession,
     // Not refetched yet: the page of the deleted session is still open and would show an error.
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: sessionKeys.all, refetchType: 'none' }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: sessionKeys.all, refetchType: 'none' }),
+        queryClient.invalidateQueries({ queryKey: PROGRESS_QUERY_KEY }),
+      ]),
   });
 }
