@@ -2,10 +2,10 @@
 // UUID v7 ids, createdAt/updatedAt everywhere, Decimal for weights/macros, cascade from User.
 
 generator client {
-  provider             = "prisma-client"
-  output               = "../src/generated/prisma"
-  moduleFormat         = "esm"
-  importFileExtension  = "js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -51,6 +51,8 @@ model User {
   inviteCode    InviteCode?
   exercises     Exercise[]
   templates     WorkoutTemplate[]
+  sessions      WorkoutSession[]
+  records       PersonalRecord[]
 
   @@map("users")
 }
@@ -139,6 +141,8 @@ model Exercise {
 
   owner             User?              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   templateExercises TemplateExercise[]
+  setLogs           SetLog[]
+  records           PersonalRecord[]
 
   @@unique([ownerId, name])
   @@index([name, id])
@@ -154,6 +158,7 @@ model WorkoutTemplate {
 
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   exercises TemplateExercise[]
+  sessions  WorkoutSession[]
 
   @@index([userId, name, id])
   @@map("workout_templates")
@@ -178,4 +183,87 @@ model TemplateExercise {
   @@unique([templateId, exerciseId])
   @@index([exerciseId])
   @@map("template_exercises")
+}
+
+enum RecordType {
+  MAX_WEIGHT_AT_REPS
+  BEST_E1RM
+  BEST_SESSION_VOLUME
+}
+
+model WorkoutSession {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  /// Calendar date in the user's timezone.
+  date       DateTime @db.Date
+  name       String   @db.VarChar(80)
+  notes      String   @default("") @db.VarChar(2000)
+  /// Provenance only: the exercises were copied, so the template can change or disappear.
+  templateId String?  @map("template_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sets     SetLog[]
+  records  PersonalRecord[]
+
+  @@index([userId, date, id])
+  @@index([templateId])
+  @@map("workout_sessions")
+}
+
+model SetLog {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  sessionId        String   @map("session_id") @db.Uuid
+  exerciseId       String   @map("exercise_id") @db.Uuid
+  /// Place of the exercise within the session; the same for all its sets.
+  exercisePosition Int      @map("exercise_position") @db.SmallInt
+  setNumber        Int      @map("set_number") @db.SmallInt
+  weightKg         Decimal  @map("weight_kg") @db.Decimal(6, 2)
+  reps             Int      @db.SmallInt
+  rpe              Decimal? @db.Decimal(3, 1)
+  isWarmup         Boolean  @default(false) @map("is_warmup")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  session  WorkoutSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  // DEFERRABLE in SQL, like template_exercises; see ADR 0004.
+  exercise Exercise         @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+  records  PersonalRecord[]
+
+  @@unique([sessionId, exerciseId, setNumber])
+  @@index([exerciseId])
+  @@map("set_logs")
+}
+
+/// Derived data: every record in history, rebuilt from set_logs whenever a session changes.
+model PersonalRecord {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  exerciseId    String     @map("exercise_id") @db.Uuid
+  sessionId     String     @map("session_id") @db.Uuid
+  /// Null for session volume, which no single set achieved.
+  setLogId      String?    @map("set_log_id") @db.Uuid
+  type          RecordType
+  /// The rep count of a MAX_WEIGHT_AT_REPS record.
+  reps          Int?       @db.SmallInt
+  value         Decimal    @db.Decimal(10, 2)
+  /// The value this one beat; null for the first value ever, which is only a baseline.
+  previousValue Decimal?   @map("previous_value") @db.Decimal(10, 2)
+  achievedAt    DateTime   @map("achieved_at") @db.Date
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  setLog   SetLog?        @relation(fields: [setLogId], references: [id], onDelete: Cascade)
+
+  @@index([userId, exerciseId, achievedAt])
+  @@index([userId, achievedAt])
+  @@index([exerciseId])
+  @@index([sessionId])
+  @@index([setLogId])
+  @@map("personal_records")
 }

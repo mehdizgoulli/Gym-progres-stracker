@@ -42,7 +42,7 @@ export class ExercisesService {
     const result = await this.exercises.deleteOwned(userId, id);
     if (result === 'not_found') throw new NotFoundError('Exercise');
     if (result === 'in_use') {
-      throw new ConflictError('This exercise is used in a template. Remove it there first.');
+      throw new ConflictError('This exercise is used in a template or a logged workout');
     }
   }
 }
