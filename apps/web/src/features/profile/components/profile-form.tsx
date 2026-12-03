@@ -11,17 +11,17 @@ import { NumberInput } from '@/components/number-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { sessionManager } from '@/lib/auth/session';
 import { applyApiError } from '@/lib/form-errors';
 import { lengthToText, textToLength } from '@/lib/length';
 
-import { updateProfile } from '../api';
+import { useUpdateProfile } from '../hooks';
 
 const FIELDS = ['displayName', 'sex', 'birthDate', 'heightCm', 'timezone', 'unitSystem'] as const;
 
 const emptyToNull = (value: unknown) => (value === '' ? null : value);
 
 export function ProfileForm({ user }: { user: UserProfile }) {
+  const update = useUpdateProfile();
   const form = useForm({
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
@@ -44,8 +44,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   const submit = form.handleSubmit(async (input) => {
     setSaved(false);
     try {
-      const updated = await updateProfile(input);
-      sessionManager.updateUser(updated);
+      const updated = await update.mutateAsync(input);
       form.reset(updateProfileSchema.parse(updated));
       setSaved(true);
     } catch (error) {

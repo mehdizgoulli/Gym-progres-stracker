@@ -1,6 +1,8 @@
 import type { BodyMetricTrendQuery, BodyMetricType } from '@gym/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { NUTRITION_QUERY_KEY } from '@/lib/api/query-keys';
+
 import {
   deleteMetric,
   fetchLatestMetrics,
@@ -42,18 +44,19 @@ export function useMetricTrend(query: BodyMetricTrendQuery) {
   });
 }
 
-export function useSaveMetrics() {
+function useInvalidateMetrics() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: saveBodyMetrics,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
-  });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
+      queryClient.invalidateQueries({ queryKey: NUTRITION_QUERY_KEY }),
+    ]);
+}
+
+export function useSaveMetrics() {
+  return useMutation({ mutationFn: saveBodyMetrics, onSuccess: useInvalidateMetrics() });
 }
 
 export function useDeleteMetric() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: deleteMetric,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
-  });
+  return useMutation({ mutationFn: deleteMetric, onSuccess: useInvalidateMetrics() });
 }
