@@ -10,7 +10,6 @@ import { ApiError } from '@/lib/api/api-error';
 import { fetchRecords, fetchStrengthTrend, fetchTrainedExercises, fetchWeeklyVolume } from '../api';
 
 import { Dashboard } from './dashboard';
-import { axisNumberFormatter } from './plot-parts';
 
 vi.mock('../api');
 // jsdom has no layout, so the drawings are checked in the browser tests instead.
@@ -114,12 +113,5 @@ describe('Dashboard', () => {
     renderDashboard();
     await screen.findByText(/No sets of Bench press in this period/);
     await screen.findByRole('button', { name: 'Try again' });
-  });
-});
-
-describe('axisNumberFormatter', () => {
-  it('uses one style for the whole axis', () => {
-    expect([5000, 10_000].map(axisNumberFormatter([500, 12_000]))).toEqual(['5K', '10K']);
-    expect(axisNumberFormatter([9000])(5000)).toBe('5,000');
   });
 });

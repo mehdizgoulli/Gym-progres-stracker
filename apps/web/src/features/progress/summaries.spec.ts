@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { rangeOfWeeks } from './range';
 import { summarizeStrength, summarizeVolume, toWeekPoints, totalsByMuscle } from './summaries';
 
 const day = (date: string, e1rmKg: number) => ({ date, e1rmKg });
@@ -8,13 +7,6 @@ const week = (weekStart: string, byMuscleGroup: { CHEST?: number; BACK?: number 
   weekStart,
   byMuscleGroup,
   totalKg: (byMuscleGroup.CHEST ?? 0) + (byMuscleGroup.BACK ?? 0),
-});
-
-describe('rangeOfWeeks', () => {
-  it('starts on a Monday and includes the current week', () => {
-    expect(rangeOfWeeks(4, '2026-12-03')).toEqual({ from: '2026-11-09', to: '2026-12-03' });
-    expect(rangeOfWeeks(1, '2026-11-30')).toEqual({ from: '2026-11-30', to: '2026-11-30' });
-  });
 });
 
 describe('summarizeStrength', () => {

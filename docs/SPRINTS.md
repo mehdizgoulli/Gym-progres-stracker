@@ -171,6 +171,14 @@ refresh token revokes the session family.
 
 **Done when:** user logs weight and waist weekly and sees smoothed trend lines.
 
+**Retro (2026-12-03):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0007.
+- Charts, the period selector and the length and weight inputs are now shared by all features.
+- Learned: keeping the old chart while new data loads is only right within one series; across series it
+  showed numbers under the wrong name and unit. Component tests also caught an error message that never
+  appeared.
+
 ---
 
 ## Sprint 6 — Nutrition targets

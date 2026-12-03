@@ -13,9 +13,9 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { sessionManager } from '@/lib/auth/session';
 import { applyApiError } from '@/lib/form-errors';
+import { lengthToText, textToLength } from '@/lib/length';
 
 import { updateProfile } from '../api';
-import { formatHeight, parseHeight } from '../height';
 
 const FIELDS = ['displayName', 'sex', 'birthDate', 'heightCm', 'timezone', 'unitSystem'] as const;
 
@@ -104,8 +104,8 @@ export function ProfileForm({ user }: { user: UserProfile }) {
                 // The form holds centimetres, so switching units only changes the text shown.
                 key={units}
                 value={field.value ?? null}
-                toText={(value) => formatHeight(value, units)}
-                fromText={(text) => parseHeight(text, units)}
+                toText={(value) => lengthToText(value, units)}
+                fromText={(text) => textToLength(text, units)}
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
                 {...control}

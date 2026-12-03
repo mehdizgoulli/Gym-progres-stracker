@@ -3,6 +3,7 @@ import type { MuscleGroup, ProgressRange } from '@gym/shared';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
+import { ChartCard, EmptyPlot } from '@/components/charts/chart-card';
 import { QueryError } from '@/components/query-error';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,7 +15,6 @@ import { formatWeight } from '@/lib/weight';
 import { useWeeklyVolume } from '../hooks';
 import { summarizeVolume, toWeekPoints, totalsByMuscle } from '../summaries';
 
-import { ChartCard, EmptyPlot } from './chart-card';
 import { MuscleBreakdown } from './muscle-breakdown';
 
 const VolumePlot = dynamic(() => import('./volume-plot').then((file) => file.VolumePlot), {

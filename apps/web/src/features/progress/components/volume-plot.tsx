@@ -1,13 +1,7 @@
 'use client';
 
-import { kgToLb } from '@gym/shared';
 import type { UnitSystem } from '@gym/shared';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-
-import { formatShortDate } from '@/lib/format-date';
-import { formatWeight, weightUnit } from '@/lib/weight';
-
-import type { WeekPoint } from '../summaries';
 
 import {
   AXIS_PROPS,
@@ -16,7 +10,11 @@ import {
   PLOT_MARGIN,
   PlotTooltip,
   axisNumberFormatter,
-} from './plot-parts';
+} from '@/components/charts/plot-parts';
+import { formatShortDate } from '@/lib/format-date';
+import { displayWeight, formatWeight, weightUnit } from '@/lib/weight';
+
+import type { WeekPoint } from '../summaries';
 
 const BAR_MAX_WIDTH = 24;
 
@@ -24,7 +22,7 @@ export function VolumePlot({ points, units }: { points: WeekPoint[]; units: Unit
   const unit = weightUnit(units);
   const data = points.map((point) => ({
     ...point,
-    value: units === 'METRIC' ? point.volumeKg : kgToLb(point.volumeKg),
+    value: displayWeight(point.volumeKg, units),
   }));
 
   const formatNumber = axisNumberFormatter(data.map((point) => point.value));
