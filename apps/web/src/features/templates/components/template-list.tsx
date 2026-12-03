@@ -61,6 +61,11 @@ function TemplateItem({ template }: { template: WorkoutTemplateSummary }) {
       <span className="text-sm text-muted-foreground">
         {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'}
       </span>
+      <Button variant="outline" size="sm" asChild>
+        <Link href={`/workouts/sessions/new?template=${id}`} aria-label={`Log ${name}`}>
+          Log
+        </Link>
+      </Button>
       <Button
         variant="ghost"
         size="sm"

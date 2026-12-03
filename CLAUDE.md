@@ -73,8 +73,9 @@ docs/                  SPRINTS.md, adr/, runbooks/
   timezone, unitSystem) · `RefreshToken` (hashed, family, revokedAt) · `InviteCode` · `AuthEvent` (audit)
 - `Friendship` (requesterId, addresseeId, status) · `SharingSettings` (per-category booleans)
 - `Exercise` (name, muscleGroup, loadType, ownerId? — none means global library) · `WorkoutTemplate` → `TemplateExercise`
-- `WorkoutSession` (userId, date, templateId?, notes) → `SetLog` (exerciseId, setNumber, weightKg, reps, rpe?)
-- `PersonalRecord` (userId, exerciseId, type, value, setLogId, achievedAt)
+- `WorkoutSession` (userId, date, templateId?, notes) → `SetLog` (exerciseId, setNumber, weightKg, reps, rpe?, isWarmup)
+- `PersonalRecord` (userId, exerciseId, sessionId, type, reps?, value, previousValue?, setLogId?, achievedAt)
+  — derived data, rebuilt from `SetLog` on every session change (ADR 0005)
 - `Food` (offCode?, name, per-100 g macros, source, createdById?) · `MealTemplate` → `MealTemplateItem`
 - `FoodLog` (userId, date, mealType, foodId, grams) · `NutritionGoal` (calories, macros, validFrom)
 - `BodyMetric` (userId, date, type, value)

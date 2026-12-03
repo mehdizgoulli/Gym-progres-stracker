@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { QueryError } from '@/components/query-error';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ApiError } from '@/lib/api/api-error';
+import { isMissing } from '@/lib/api/retry';
 
 import { useTemplate } from '../hooks';
 
@@ -14,8 +14,7 @@ export function EditTemplate({ id }: { id: string }) {
   const query = useTemplate(id);
   if (query.isPending) return <Skeleton className="h-64 w-full" />;
   if (query.isSuccess) return <TemplateEditor key={id} template={query.data} />;
-  // 400 means the id in the URL is not even a valid id.
-  if (query.error instanceof ApiError && [400, 404].includes(query.error.status)) {
+  if (isMissing(query.error)) {
     return (
       <p>
         This template does not exist.{' '}
