@@ -17,6 +17,11 @@ export const envSchema = z.object({
   }),
   CORS_ORIGINS: commaSeparatedUrls,
   JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
+  /** Open Food Facts asks every app to identify itself: "Name/Version (contact)". */
+  OFF_USER_AGENT: z
+    .string()
+    .regex(/^[\x20-\x7e]{1,200}$/)
+    .default('PrivateFoodDiary/1.0'),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(120),
 });

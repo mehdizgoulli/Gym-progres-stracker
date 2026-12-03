@@ -73,6 +73,9 @@ model User {
   records        PersonalRecord[]
   bodyMetrics    BodyMetric[]
   nutritionGoals NutritionGoal[]
+  foods          Food[]
+  foodLogs       FoodLog[]
+  mealTemplates  MealTemplate[]
 
   @@map("users")
 }
@@ -342,4 +345,94 @@ model NutritionGoal {
 
   @@unique([userId, validFrom])
   @@map("nutrition_goals")
+}
+
+enum FoodSource {
+  CUSTOM
+  OPEN_FOOD_FACTS
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+/// Values are per 100 g; a null macro is unknown, not zero. Products from Open Food Facts have no
+/// creator and are shared by everyone; custom foods are private to theirs.
+model Food {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  source      FoodSource
+  /// Barcode in Open Food Facts.
+  offCode     String?    @unique @map("off_code") @db.VarChar(24)
+  createdById String?    @map("created_by_id") @db.Uuid
+  name        String     @db.VarChar(150)
+  brand       String?    @db.VarChar(100)
+  kcal        Decimal    @db.Decimal(5, 2)
+  proteinG    Decimal?   @map("protein_g") @db.Decimal(5, 2)
+  carbsG      Decimal?   @map("carbs_g") @db.Decimal(5, 2)
+  fatG        Decimal?   @map("fat_g") @db.Decimal(5, 2)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy         User?              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  logs              FoodLog[]
+  mealTemplateItems MealTemplateItem[]
+
+  @@index([createdById])
+  @@index([name, id])
+  @@map("foods")
+}
+
+model FoodLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// Calendar date in the user's timezone.
+  date      DateTime @db.Date
+  mealType  MealType @map("meal_type")
+  foodId    String   @map("food_id") @db.Uuid
+  grams     Decimal  @db.Decimal(5, 1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // DEFERRABLE in SQL, like the references to exercises; see ADR 0004.
+  food Food @relation(fields: [foodId], references: [id], onDelete: NoAction)
+
+  @@index([userId, date])
+  @@index([foodId])
+  @@map("food_logs")
+}
+
+model MealTemplate {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items MealTemplateItem[]
+
+  @@index([userId, name, id])
+  @@map("meal_templates")
+}
+
+model MealTemplateItem {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  templateId String   @map("template_id") @db.Uuid
+  position   Int      @db.SmallInt
+  foodId     String   @map("food_id") @db.Uuid
+  grams      Decimal  @db.Decimal(5, 1)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  template MealTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  // DEFERRABLE in SQL, see above.
+  food     Food         @relation(fields: [foodId], references: [id], onDelete: NoAction)
+
+  @@unique([templateId, position])
+  @@index([foodId])
+  @@map("meal_template_items")
 }
