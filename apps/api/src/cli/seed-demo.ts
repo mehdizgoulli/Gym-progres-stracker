@@ -3,12 +3,14 @@ import { saveWorkoutSessionSchema, todayInTimezone } from '@gym/shared';
 import { AppConfig } from '../config/app-config.js';
 import { parseEnv } from '../config/env.schema.js';
 import { PasswordHasher } from '../modules/auth/password-hasher.js';
+import { BodyMetricsRepository } from '../modules/body-metrics/body-metrics.repository.js';
 import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
+import { generateDemoBodyMetrics } from './demo-body-metrics.js';
 import { generateDemoSessions } from './demo-sessions.js';
 
-// Development only: (re)creates a demo account with months of training.
+// Development only: (re)creates a demo account with months of training and measurements.
 // Usage: pnpm --filter api seed:demo
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = 'demo account only';
@@ -37,7 +39,8 @@ try {
   const idByName = new Map(library.map((exercise) => [exercise.name, exercise.id]));
 
   const repository = new WorkoutSessionsRepository(prisma);
-  const sessions = generateDemoSessions(todayInTimezone(TIMEZONE, new Date()), WEEKS);
+  const today = todayInTimezone(TIMEZONE, new Date());
+  const sessions = generateDemoSessions(today, WEEKS);
   for (const { exercises, ...session } of sessions) {
     const input = saveWorkoutSessionSchema.parse({
       ...session,
@@ -45,6 +48,9 @@ try {
     });
     await repository.create(user.id, input);
   }
+  const bodyMetrics = new BodyMetricsRepository(prisma);
+  for (const day of generateDemoBodyMetrics(today, WEEKS)) await bodyMetrics.save(user.id, day);
+
   process.stdout.write(
     `${sessions.length} workouts created. Log in as ${DEMO_EMAIL} / ${DEMO_PASSWORD}\n`,
   );

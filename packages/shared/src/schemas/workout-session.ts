@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { logDateSchema } from './common.js';
 import { exerciseSchema } from './exercise.js';
 
 export const SESSION_NAME_MAX_LENGTH = 80;
@@ -8,7 +9,6 @@ export const SESSION_MAX_EXERCISES = 30;
 export const SETS_PER_EXERCISE_MAX = 30;
 export const WEIGHT_KG_MAX = 1000;
 export const LOGGED_REPS_MAX = 500;
-const EARLIEST_SESSION_DATE = '2000-01-01';
 
 const weightError = `Enter a weight from 0 to ${WEIGHT_KG_MAX} kg`;
 const repsError = `Enter whole reps from 1 to ${LOGGED_REPS_MAX}`;
@@ -36,11 +36,6 @@ export const setInputSchema = z.object({
 });
 export type SetInput = z.infer<typeof setInputSchema>;
 
-/** The API additionally rejects dates that are in the future in the user's timezone. */
-export const sessionDateSchema = z.iso
-  .date({ error: 'Enter a date' })
-  .refine((date) => date >= EARLIEST_SESSION_DATE, { error: 'This date is too far in the past' });
-
 export const sessionNameSchema = z
   .string()
   .trim()
@@ -56,7 +51,7 @@ export const sessionNotesSchema = z
   .refine((notes) => !notes.includes('\u0000'), { error: 'Contains an invalid character' });
 
 export const saveWorkoutSessionSchema = z.object({
-  date: sessionDateSchema,
+  date: logDateSchema,
   name: sessionNameSchema,
   notes: sessionNotesSchema.default(''),
   /** Where the session was started from. Its exercises are copied, not linked. */

@@ -1,9 +1,4 @@
-import {
-  sessionDateSchema,
-  sessionNameSchema,
-  sessionNotesSchema,
-  setInputSchema,
-} from '@gym/shared';
+import { logDateSchema, sessionNameSchema, sessionNotesSchema, setInputSchema } from '@gym/shared';
 import type {
   Exercise,
   SaveWorkoutSessionInput,
@@ -90,7 +85,7 @@ const withWeight = (set: SetFields, isBodyweight: boolean): SetFields =>
 
 /** Empty rows are fine: they are sets that were not done. Filled ones follow the shared schema. */
 export const sessionFormSchema = z.object({
-  date: sessionDateSchema,
+  date: logDateSchema,
   name: sessionNameSchema,
   notes: sessionNotesSchema,
   exercises: z

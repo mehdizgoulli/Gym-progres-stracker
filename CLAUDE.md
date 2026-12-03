@@ -78,7 +78,7 @@ docs/                  SPRINTS.md, adr/, runbooks/
   — derived data, rebuilt from `SetLog` on every session change (ADR 0005)
 - `Food` (offCode?, name, per-100 g macros, source, createdById?) · `MealTemplate` → `MealTemplateItem`
 - `FoodLog` (userId, date, mealType, foodId, grams) · `NutritionGoal` (calories, macros, validFrom)
-- `BodyMetric` (userId, date, type, value)
+- `BodyMetric` (userId, date, type, value) — one per user, type and day; kg for body weight, else cm
 
 Conventions:
 

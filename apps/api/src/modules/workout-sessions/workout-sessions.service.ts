@@ -1,4 +1,3 @@
-import { todayInTimezone } from '@gym/shared';
 import type {
   LastPerformance,
   LastPerformanceQuery,
@@ -60,10 +59,7 @@ export class WorkoutSessionsService {
   }
 
   private async assertValid(userId: string, input: SaveWorkoutSessionInput): Promise<void> {
-    const { timezone } = await this.users.getProfile(userId);
-    if (input.date > todayInTimezone(timezone, new Date())) {
-      throw new ValidationError([{ path: 'date', message: 'The date cannot be in the future' }]);
-    }
+    await this.users.assertNotInFuture(userId, input.date);
     const exerciseIds = input.exercises.map((item) => item.exerciseId);
     if (!(await this.exercises.areAllVisible(userId, exerciseIds))) {
       throw new ValidationError([

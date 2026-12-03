@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { UnauthorizedError } from '../../common/errors/domain-errors.js';
+import { UnauthorizedError, ValidationError } from '../../common/errors/domain-errors.js';
 
 import type { UsersRepository } from './users.repository.js';
 import { UsersService } from './users.service.js';
@@ -14,6 +14,10 @@ const serviceReturning = (result: unknown) => {
 };
 
 describe('UsersService', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('scopes reads and updates to the given user', async () => {
     const { repo, service } = serviceReturning({ id: 'user-1' });
     await service.getProfile('user-1');
@@ -26,5 +30,14 @@ describe('UsersService', () => {
     const { service } = serviceReturning(null);
     await expect(service.getProfile('user-1')).rejects.toThrow(UnauthorizedError);
     await expect(service.updateProfile('user-1', {})).rejects.toThrow(UnauthorizedError);
+  });
+
+  it("decides what is in the future by the user's own calendar", async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-02T23:30:00Z') });
+    const { service } = serviceReturning({ timezone: 'Africa/Tunis' });
+    await expect(service.assertNotInFuture('user-1', '2026-12-03')).resolves.toBeUndefined();
+    await expect(service.assertNotInFuture('user-1', '2026-12-04')).rejects.toThrow(
+      ValidationError,
+    );
   });
 });
