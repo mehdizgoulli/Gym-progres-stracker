@@ -9,12 +9,49 @@ function jsonResponse(status: number, body: unknown, contentType = 'application/
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': contentType } });
 }
 
+function authWith(token: string | null, renewed: string | null = null) {
+  return {
+    getAccessToken: () => token,
+    refreshAccessToken: vi.fn().mockResolvedValue(renewed),
+  };
+}
+
+const bearerOf = (init: RequestInit | undefined) => new Headers(init?.headers).get('Authorization');
+
 describe('apiClient.request', () => {
+  it('renews an expired token and retries exactly once', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(new Response(null, { status: 401 })));
+    const auth = authWith('old', 'new');
+
+    const request = createApiClient(auth, fetchMock).request('/x', { schema: z.object({}) });
+
+    await expect(request).rejects.toMatchObject({ status: 401 });
+    expect(auth.refreshAccessToken).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls.map(([, init]) => bearerOf(init))).toEqual([
+      'Bearer old',
+      'Bearer new',
+    ]);
+  });
+
+  it.each([
+    ['the session has ended', authWith('old', null), 1],
+    ['there was no token to renew', authWith(null, 'new'), 0],
+  ])('does not retry when %s', async (_name, auth, refreshes) => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 401 }));
+    const request = createApiClient(auth, fetchMock).request('/x', { schema: z.object({}) });
+
+    await expect(request).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(auth.refreshAccessToken).toHaveBeenCalledTimes(refreshes);
+  });
+
   it('prefixes the path and parses the response with the given schema', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValue(jsonResponse(200, { status: 'ok', extra: 1 }));
-    const client = createApiClient(() => null, fetchMock);
+    const client = createApiClient(undefined, fetchMock);
 
     await expect(client.request('/health', { schema: healthResponseSchema })).resolves.toEqual({
       status: 'ok',
@@ -27,7 +64,7 @@ describe('apiClient.request', () => {
 
   it('sends the bearer token and JSON body', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(200, {}));
-    const client = createApiClient(() => 'token-1', fetchMock);
+    const client = createApiClient(authWith('token-1'), fetchMock);
 
     await client.request('/things', { method: 'POST', body: { a: 1 }, schema: z.object({}) });
 
@@ -48,7 +85,7 @@ describe('apiClient.request', () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValue(jsonResponse(400, problem, 'application/problem+json'));
-    const client = createApiClient(() => null, fetchMock);
+    const client = createApiClient(undefined, fetchMock);
 
     const error = await client.request('/x', { schema: z.object({}) }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
@@ -60,7 +97,7 @@ describe('apiClient.request', () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 }));
-    const client = createApiClient(() => null, fetchMock);
+    const client = createApiClient(undefined, fetchMock);
 
     const error = await client.request('/x', { schema: z.object({}) }).catch((e: unknown) => e);
     expect((error as ApiError).status).toBe(502);
@@ -70,7 +107,7 @@ describe('apiClient.request', () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValue(jsonResponse(200, { status: 'weird' }));
-    const client = createApiClient(() => null, fetchMock);
+    const client = createApiClient(undefined, fetchMock);
 
     await expect(client.request('/health', { schema: healthResponseSchema })).rejects.toThrow();
   });

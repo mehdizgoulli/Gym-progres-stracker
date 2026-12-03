@@ -43,5 +43,5 @@ Containerized, production-like stack behind Caddy on http://localhost:8080:
 
 ```bash
 docker compose -f infra/docker/docker-compose.yml --profile full up -d --build --wait
-E2E_BASE_URL=http://localhost:8080 pnpm test:e2e
+E2E_STACK=docker E2E_BASE_URL=http://localhost:8080 pnpm test:e2e
 ```

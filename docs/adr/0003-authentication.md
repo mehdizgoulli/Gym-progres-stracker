@@ -31,3 +31,14 @@ records the choices made while building it.
 
 - Rotating `JWT_ACCESS_SECRET` only forces clients to refresh; nobody is logged out.
 - `AuthEvent` has no retention policy yet; decide one before production (S9).
+
+## Web client
+
+- **`SessionManager` owns the access token**, in memory. Within a tab, concurrent requests share one
+  refresh; across tabs, the Web Locks API runs refreshes one at a time, so strict reuse detection
+  does not log people out.
+- **Route protection happens in the layouts, not in `proxy.ts`.** The refresh cookie is limited to
+  `/api/v1/auth`, so the Next.js server never sees it and cannot know who is logged in. That is
+  deliberate; the API is the security boundary.
+- **A network error is not a logout.** If the API is unreachable the app offers a retry. Logging out
+  while offline reports a failure, because the cookie would still be valid.
