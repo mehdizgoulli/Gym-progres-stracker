@@ -85,11 +85,11 @@ test('leaving the grid with unsaved sets asks first', async ({ page }) => {
   const weight = page.getByLabel('Weight in kg, Barbell bench press set 1');
   await weight.fill('80');
 
-  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
   await page.getByRole('button', { name: 'Stay here' }).click();
   await expect(weight).toHaveValue('80');
 
-  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
   await page.getByRole('button', { name: 'Leave' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
 });
