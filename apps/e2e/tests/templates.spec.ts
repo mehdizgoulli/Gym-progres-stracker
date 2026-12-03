@@ -57,7 +57,7 @@ test('create a "Push day" template, reorder it with keyboard and mouse, edit and
   await page.getByRole('button', { name: 'Save template' }).click();
   await expect(page.getByRole('list', { name: 'Templates' })).toContainText('2 exercises');
 
-  page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Delete Push day' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText(/No templates yet/)).toBeVisible();
 });

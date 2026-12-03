@@ -35,7 +35,9 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
   await expect(otherTab.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await otherTab.close();
 
-  await page.getByRole('link', { name: 'Profile of Sam' }).click();
+  const account = page.getByRole('button', { name: 'Account of Sam' });
+  await account.click();
+  await page.getByRole('menuitem', { name: 'Profile' }).click();
   await page.getByLabel('Birth date').fill('1995-03-31');
   await page.getByLabel('Height (cm)').fill('168,5');
   await page.getByRole('button', { name: 'Save profile' }).click();
@@ -44,7 +46,14 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
   await expect(page.getByLabel('Height (cm)')).toHaveValue('168.5');
   await expect(page.getByLabel('Birth date')).toHaveValue('1995-03-31');
 
-  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  // The server renders the chosen theme, so it is there before any script runs.
+  await account.click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await account.click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
