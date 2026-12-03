@@ -274,7 +274,8 @@ next:
 1. **Foundation:** colours in light and dark, fonts, components, pop-ups, messages with Undo, notification
    bell, account menu, phone navigation, login screens.
 2. **Home page** that answers "what do I do today?", and the **friends ranking** (workouts this week, only
-   for friends who share workouts, through `FriendAccessPolicy`).
+   for friends who share workouts, through `FriendAccessPolicy`). The suggested workout is the template
+   done longest ago; templates not used for 28 days no longer take their turn.
 3. **Live workout mode** for the phone in the gym: tick sets, rest timer, record pop-up, and the **plate
    calculator**. An interrupted workout must not be lost.
 4. **Finish:** empty, loading and error states of every screen, and a check of contrast and keyboard use.
@@ -307,6 +308,11 @@ successfully, and the deploy pipeline rolls back a deliberately broken release.
 
 Progress photos (encrypted storage), barcode scanning, deload suggestions, PWA offline mode,
 push notifications.
+
+**AI, to be brainstormed after the design sprint:** a weekly summary in plain words, logging a meal by
+describing it, a coach that suggests the next weights, questions about one's own data. To decide first:
+which data may leave the server (opt-in, never a friend's), the monthly cost and a hard limit per person,
+and that the app keeps working without it. Numbers stay calculated by the app, not by a model.
 
 Ideas collected during the sprints; sorted at the end of each one (now, later or never). An idea only
 jumps the queue if it changes the data we store.

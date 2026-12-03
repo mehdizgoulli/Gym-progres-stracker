@@ -23,3 +23,10 @@
 - **Requests go to an exact email address**, and the answer says whether someone uses it. Only logged-in,
   invited people can ask, at most 10 times a minute. Names are shown after accepting, not before.
 - **Someone who blocked us looks like someone who does not exist.**
+
+## Addition (2026-12-03): ranking
+
+- `GET /friends/ranking` counts the workouts of this week, for oneself and for friends who share their
+  workouts. `FriendAccessPolicy.listFriendsSharing()` decides who is in it, so sharing, unfriending and
+  blocking work there at once, too. It shows a number only, which the same friends can already see in the
+  list of workouts.
