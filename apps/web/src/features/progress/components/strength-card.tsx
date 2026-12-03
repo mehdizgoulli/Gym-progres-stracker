@@ -40,6 +40,7 @@ export function StrengthCard({ friendId, exercises, range }: StrengthCardProps) 
   return (
     <ChartCard
       title="Estimated 1RM"
+      className="tile-sky"
       summary={`${exercise.name}: ${summarizeStrength(trend, units)}`}
       isStale={query.isPlaceholderData}
       control={

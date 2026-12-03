@@ -61,6 +61,7 @@ function DayView({ date, onAddFood }: { date: string; onAddFood: (meal: MealType
       {mealTypeSchema.options.map((meal) => (
         <MealSection
           key={meal}
+          date={date}
           mealType={meal}
           entries={entries.filter((entry) => entry.mealType === meal)}
           onAddFood={() => {

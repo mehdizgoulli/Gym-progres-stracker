@@ -6,7 +6,9 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
 import { ApiError } from '@/lib/api/api-error';
+import { confirmAction } from '@/lib/confirm';
 
 import * as api from '../api';
 
@@ -14,6 +16,7 @@ import { FriendProfile } from './friend-profile';
 import { FriendsPage } from './friends-page';
 
 vi.mock('../api');
+vi.mock('@/lib/confirm');
 vi.mock('@/features/progress', () => ({
   Dashboard: ({ friendId }: { friendId: string }) => <p>Charts of {friendId}</p>,
 }));
@@ -68,7 +71,7 @@ describe('FriendsPage', () => {
   });
 
   it('asks before removing or blocking someone', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValue(false);
     renderWithQueries(<FriendsPage />);
     await screen.findByRole('link', { name: 'Lina' });
     await click('Remove Lina');
@@ -76,7 +79,7 @@ describe('FriendsPage', () => {
     expect(api.unfriend).not.toHaveBeenCalled();
     expect(api.block).not.toHaveBeenCalled();
 
-    confirm.mockReturnValue(true);
+    vi.mocked(confirmAction).mockResolvedValue(true);
     await click('Remove Lina');
     await click('Block Omar');
     expect(api.unfriend).toHaveBeenCalledWith('u1');
@@ -94,12 +97,17 @@ describe('FriendsPage', () => {
     vi.mocked(api.sendFriendRequest)
       .mockRejectedValueOnce(apiError(400, { errors }))
       .mockResolvedValueOnce(undefined);
-    renderWithQueries(<FriendsPage />);
+    renderWithQueries(
+      <>
+        <FriendsPage />
+        <Toaster />
+      </>,
+    );
     const form = within(screen.getByRole('form', { name: 'Add a friend' }));
     await userEvent.type(form.getByLabelText('Their email address'), 'New@Example.com{Enter}');
     await form.findByText('Nobody here uses this email address');
     await userEvent.keyboard('{Enter}');
-    await form.findByRole('status');
+    await screen.findByText(/^Sent/);
     expect(vi.mocked(api.sendFriendRequest).mock.lastCall?.[0]).toEqual({
       email: 'new@example.com',
     });

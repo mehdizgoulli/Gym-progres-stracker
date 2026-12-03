@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useUserSettings } from '@/lib/auth/use-user-settings';
+import { confirmAction } from '@/lib/confirm';
 
 import { fetchLastPerformances, saveSession } from '../api';
 import { fieldsForNewSession, fieldsFromSession } from '../session-form';
@@ -18,6 +19,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/features/exercises', () => ({ ExercisePicker: () => null }));
 vi.mock('@/lib/auth/use-user-settings');
 vi.mock('../api');
+vi.mock('@/lib/confirm');
 
 const bench: Exercise = {
   id: '01936f0e-8c2b-7a3e-9c4d-000000000001',
@@ -150,12 +152,16 @@ describe('SessionEditor', () => {
   });
 
   it('asks before leaving with unsaved changes', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false).mockResolvedValue(true);
     renderEditor();
     await userEvent.type(weight(1), '60');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     screen.getByRole('link', { name: 'Cancel' }).dispatchEvent(click);
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(confirmAction).toHaveBeenCalledOnce();
     expect(click.defaultPrevented).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+    expect(push).toHaveBeenCalledWith('/workouts');
   });
 });

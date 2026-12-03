@@ -3,8 +3,9 @@
 import { updateProfileSchema } from '@gym/shared';
 import type { UserProfile } from '@gym/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { FormError, FormField } from '@/components/form-field';
 import { NumberInput } from '@/components/number-input';
@@ -33,8 +34,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
       unitSystem: user.unitSystem,
     },
   });
-  const { errors, isSubmitting, isDirty } = form.formState;
-  const [saved, setSaved] = useState(false);
+  const { errors, isSubmitting } = form.formState;
   const units = useWatch({ control: form.control, name: 'unitSystem' }) ?? user.unitSystem;
   const timezones = useMemo(
     () => [...new Set(['UTC', user.timezone, ...Intl.supportedValuesOf('timeZone')])].sort(),
@@ -42,11 +42,10 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   );
 
   const submit = form.handleSubmit(async (input) => {
-    setSaved(false);
     try {
       const updated = await update.mutateAsync(input);
       form.reset(updateProfileSchema.parse(updated));
-      setSaved(true);
+      toast.success('Profile saved', { id: 'profile' });
     } catch (error) {
       applyApiError(error, FIELDS, form.setError);
     }
@@ -125,8 +124,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         )}
       </FormField>
       <FormError message={errors.root?.message} />
-      {saved && !isDirty && <p role="status">Profile saved</p>}
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" isPending={isSubmitting}>
         Save profile
       </Button>
     </form>

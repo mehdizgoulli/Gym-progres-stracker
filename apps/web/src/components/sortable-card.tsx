@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -24,7 +25,7 @@ export function SortableCard({ id, name, className, children }: SortableCardProp
         transform: CSS.Translate.toString(transform && { ...transform, x: 0 }),
         transition,
       }}
-      className={cn('rounded-md border bg-card', className)}
+      className={cn('rounded-xl bg-card', className)}
     >
       {children(
         <button
@@ -35,7 +36,7 @@ export function SortableCard({ id, name, className, children }: SortableCardProp
           {...listeners}
           aria-label={`Move ${name}`}
         >
-          <span aria-hidden="true">⠿</span>
+          <GripVertical aria-hidden="true" className="size-5" />
         </button>,
       )}
     </li>

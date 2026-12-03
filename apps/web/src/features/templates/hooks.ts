@@ -1,5 +1,6 @@
 import type { CreateWorkoutTemplateInput } from '@gym/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { retryUnlessClientError } from '@/lib/api/retry';
 
@@ -32,6 +33,7 @@ export function useSaveTemplate(id: string | undefined) {
   return useMutation({
     mutationFn: (input: CreateWorkoutTemplateInput) => saveTemplate(id, input),
     onSuccess: (template) => {
+      toast.success('Template saved');
       queryClient.setQueryData(templateKeys.detail(template.id), template);
       return queryClient.invalidateQueries({ queryKey: templateKeys.list });
     },
@@ -43,6 +45,7 @@ export function useDeleteTemplate() {
   return useMutation({
     mutationFn: deleteTemplate,
     onSuccess: (_result, id) => {
+      toast.success('Template deleted');
       queryClient.removeQueries({ queryKey: templateKeys.detail(id) });
       return queryClient.invalidateQueries({ queryKey: templateKeys.list });
     },

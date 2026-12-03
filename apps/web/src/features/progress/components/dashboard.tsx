@@ -48,7 +48,7 @@ function NothingYet() {
 
 function FirstSteps() {
   return (
-    <div className="space-y-4 rounded-md border border-dashed p-8 text-center">
+    <div className="space-y-4 rounded-xl border-2 border-dashed p-8 text-center">
       <p>Your strength, volume and records appear here once you have logged a workout.</p>
       <Button asChild>
         <Link href="/workouts/sessions/new">Log a workout</Link>

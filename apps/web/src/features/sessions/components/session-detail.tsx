@@ -4,9 +4,11 @@ import type { UnitSystem, WorkoutSession } from '@gym/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { Disc } from '@/components/discs';
 import { FormError } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
+import { confirmAction } from '@/lib/confirm';
 import { describeRecord } from '@/lib/describe-record';
 import { errorMessage } from '@/lib/form-errors';
 import { formatDate } from '@/lib/format-date';
@@ -27,7 +29,7 @@ export function SessionDetail({ session, isReadOnly }: SessionDetailProps) {
   return (
     <article className="max-w-2xl space-y-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{session.name}</h1>
+        <h1 className="heading-page break-words">{session.name}</h1>
         <p className="text-sm text-muted-foreground">
           {formatDate(session.date)} · Volume {formatWeight(session.volumeKg, units, 0)}
         </p>
@@ -36,9 +38,15 @@ export function SessionDetail({ session, isReadOnly }: SessionDetailProps) {
         )}
       </header>
       {recordCount > 0 && (
-        <p role="status" className="rounded-md border border-success p-3 text-sm font-medium">
-          🏆 {recordCount} new {recordCount === 1 ? 'record' : 'records'} in this workout!
-        </p>
+        <div className="surface tile-lemon relative overflow-hidden">
+          <Disc color="party" className="absolute -top-16 -right-10 size-56" />
+          <p
+            role="status"
+            className="relative pr-40 font-display text-3xl leading-none font-extrabold"
+          >
+            {recordCount} new {recordCount === 1 ? 'record' : 'records'}!
+          </p>
+        </div>
       )}
       <ul aria-label="Exercises" className="space-y-4">
         {session.exercises.map((item) => (
@@ -60,8 +68,8 @@ function ExerciseDetail({
   const recordSetIds = new Set(records.map((record) => record.setId));
 
   return (
-    <li className="space-y-2 rounded-md border p-4">
-      <h2 className="font-medium break-words">{exercise.name}</h2>
+    <li className="surface space-y-2">
+      <h2 className="heading-card break-words">{exercise.name}</h2>
       <ol className="space-y-1 text-sm">
         {sets.map((set, index) => (
           <li key={set.id} className="flex flex-wrap items-baseline gap-x-3">
@@ -74,7 +82,7 @@ function ExerciseDetail({
             </span>
             {set.rpe !== null && <span className="text-muted-foreground">RPE {set.rpe}</span>}
             {recordSetIds.has(set.id) && (
-              <span className="rounded-sm bg-success px-1.5 text-xs font-medium text-background">
+              <span className="rounded-full bg-lemon px-2 py-0.5 text-xs font-bold text-ink">
                 PR
               </span>
             )}
@@ -95,6 +103,19 @@ function ExerciseDetail({
 function SessionActions({ session }: { session: WorkoutSession }) {
   const router = useRouter();
   const remove = useDeleteSession();
+  const askToDelete = async () => {
+    const isConfirmed = await confirmAction({
+      title: `Delete “${session.name}”?`,
+      description: `The workout of ${formatDate(session.date)} and its records will be gone.`,
+      confirmLabel: 'Delete',
+    });
+    if (!isConfirmed) return;
+    remove.mutate(session.id, {
+      onSuccess: () => {
+        router.push('/workouts');
+      },
+    });
+  };
 
   return (
     <div className="space-y-2">
@@ -104,15 +125,9 @@ function SessionActions({ session }: { session: WorkoutSession }) {
         </Button>
         <Button
           variant="ghost"
-          disabled={remove.isPending || remove.isSuccess}
-          onClick={() => {
-            if (!window.confirm(`Delete “${session.name}” of ${formatDate(session.date)}?`)) return;
-            remove.mutate(session.id, {
-              onSuccess: () => {
-                router.push('/workouts');
-              },
-            });
-          }}
+          isPending={remove.isPending}
+          disabled={remove.isSuccess}
+          onClick={() => void askToDelete()}
         >
           Delete
         </Button>

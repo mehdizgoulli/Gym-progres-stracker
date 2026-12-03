@@ -12,7 +12,7 @@ async function logMeasurements(page: Page, daysAgo: number, weight: string, wais
   await form.getByLabel('Body weight').fill(weight);
   await form.getByLabel('Waist').fill(waist);
   await form.getByRole('button', { name: 'Save' }).click();
-  await expect(form.getByRole('status')).toContainText('Saved for');
+  await expect(page.getByText(/^Saved for/).first()).toBeVisible();
   await expect(form.getByLabel('Body weight')).toHaveValue('');
 }
 
@@ -37,7 +37,11 @@ test('log weight and waist, see the trends, correct a value and delete one', asy
   const history = page.getByRole('region', { name: 'Logged values' });
   await expect(history.getByRole('listitem')).toHaveCount(3);
 
-  page.once('dialog', (dialog) => void dialog.accept());
+  // Deleting can be undone.
+  await history.getByRole('button', { name: /^Delete 79 kg/ }).click();
+  await expect(history.getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(history.getByRole('listitem')).toHaveCount(3);
   await history.getByRole('button', { name: /^Delete 79 kg/ }).click();
   await expect(history.getByRole('listitem')).toHaveCount(2);
 

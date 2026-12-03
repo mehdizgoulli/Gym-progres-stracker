@@ -268,6 +268,17 @@ developer, not like a default component library.
 - **Charts** restyled within the rules of ADR 0006.
 - **QA:** WCAG AA contrast, keyboard use, reduced motion, screenshots of key screens in both themes.
 
+**Decided (2026-12-03):** the direction is "Club" (ADR 0011). Delivered in steps, each tested before the
+next:
+
+1. **Foundation:** colours in light and dark, fonts, components, pop-ups, messages with Undo, notification
+   bell, account menu, phone navigation, login screens.
+2. **Home page** that answers "what do I do today?", and the **friends ranking** (workouts this week, only
+   for friends who share workouts, through `FriendAccessPolicy`).
+3. **Live workout mode** for the phone in the gym: tick sets, rest timer, record pop-up, and the **plate
+   calculator**. An interrupted workout must not be lost.
+4. **Finish:** empty, loading and error states of every screen, and a check of contrast and keyboard use.
+
 **Done when:** you are proud to show it to your friends.
 
 ---
@@ -294,8 +305,8 @@ successfully, and the deploy pipeline rolls back a deliberately broken release.
 
 ## Backlog (post-launch ideas)
 
-Progress photos (encrypted storage), barcode scanning, mobile-optimized live logging,
-plate calculator, deload suggestions, PWA offline mode.
+Progress photos (encrypted storage), barcode scanning, deload suggestions, PWA offline mode,
+push notifications.
 
 Ideas collected during the sprints; sorted at the end of each one (now, later or never). An idea only
 jumps the queue if it changes the data we store.

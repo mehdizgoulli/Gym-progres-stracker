@@ -101,7 +101,7 @@ export function FoodForm({ food, initialName, onSaved, onCancel }: FoodFormProps
       )}
       <FormError message={errors.root?.message} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" isPending={isSubmitting}>
           {food ? 'Save food' : 'Create food'}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>

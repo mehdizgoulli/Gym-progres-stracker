@@ -5,6 +5,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
 import { saveBodyMetrics } from '@/features/body/api';
 import { updateProfile } from '@/features/profile/api';
 import { ApiError } from '@/lib/api/api-error';
@@ -58,6 +59,7 @@ function renderPage(user: UserProfile, status: NutritionGoalStatus) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <NutritionOverview />
+      <Toaster />
     </QueryClientProvider>,
   );
 }
@@ -114,7 +116,7 @@ describe('NutritionOverview', () => {
     expect(screen.queryByLabelText('Sex')).toBeNull();
     await userEvent.selectOptions(screen.getByLabelText('Goal'), 'Keep my weight');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText('Saved');
+    await screen.findByText('Goal saved');
     expect(vi.mocked(updateProfile).mock.calls[0]?.[0].goal).toBe('MAINTAIN');
     expect(saveBodyMetrics).not.toHaveBeenCalled();
   });

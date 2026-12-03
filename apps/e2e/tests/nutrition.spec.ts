@@ -28,7 +28,7 @@ test('set a goal, get targets, and see them follow body weight and goal', async 
   const measurements = page.getByRole('form', { name: 'Log measurements' });
   await measurements.getByLabel('Body weight').fill('78');
   await measurements.getByRole('button', { name: 'Save' }).click();
-  await expect(measurements.getByRole('status')).toContainText('Saved for');
+  await expect(page.getByText(/^Saved for/)).toBeVisible();
 
   // (10 × 78 + 6.25 × 180 − 5 × 30 + 5) × 1.55 × 0.8
   await page.getByRole('link', { name: 'Nutrition' }).click();

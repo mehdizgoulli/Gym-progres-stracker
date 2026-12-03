@@ -8,7 +8,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
   const { id } = await params;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Edit workout</h1>
+      <h1 className="heading-page">Edit workout</h1>
       <EditSession id={id} />
     </div>
   );

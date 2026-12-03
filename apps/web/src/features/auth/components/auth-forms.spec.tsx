@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
 import { ApiError } from '@/lib/api/api-error';
 import { sessionManager } from '@/lib/auth/session';
 
@@ -80,7 +81,12 @@ describe('auth forms', () => {
 
   it('confirms a password change, clears the fields and keeps the new session', async () => {
     vi.mocked(changePassword).mockResolvedValue(session);
-    render(<ChangePasswordForm />);
+    render(
+      <>
+        <ChangePasswordForm />
+        <Toaster />
+      </>,
+    );
     const current = screen.getByLabelText<HTMLInputElement>('Current password');
     await userEvent.type(current, 'old password');
     await userEvent.type(screen.getByLabelText('New password'), 'a brand new passphrase{Enter}');

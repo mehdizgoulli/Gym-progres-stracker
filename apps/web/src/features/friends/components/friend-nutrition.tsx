@@ -46,12 +46,8 @@ function FriendDay({ friendId, date }: { friendId: string; date: string }) {
         const eaten = entries.filter((entry) => entry.mealType === meal);
         if (eaten.length === 0) return null;
         return (
-          <section
-            key={meal}
-            aria-label={MEAL_LABELS[meal]}
-            className="space-y-2 rounded-md border bg-card p-4"
-          >
-            <h2 className="text-lg font-semibold tracking-tight">{MEAL_LABELS[meal]}</h2>
+          <section key={meal} aria-label={MEAL_LABELS[meal]} className="surface space-y-2">
+            <h2 className="heading-card">{MEAL_LABELS[meal]}</h2>
             <ul className="divide-y text-sm">
               {eaten.map(({ id, food, grams }) => (
                 <li key={id} className="py-2">

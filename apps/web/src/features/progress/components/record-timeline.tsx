@@ -12,8 +12,8 @@ import { useRecords } from '../hooks';
 
 export function RecordTimeline({ friendId }: { friendId: string | undefined }) {
   return (
-    <section aria-label="Personal records" className="space-y-4 rounded-md border bg-card p-4">
-      <h2 className="text-lg font-semibold tracking-tight">Personal records</h2>
+    <section aria-label="Personal records" className="surface tile-night space-y-4">
+      <h2 className="heading-card">Personal records</h2>
       <RecordItems friendId={friendId} />
     </section>
   );
@@ -41,7 +41,7 @@ function RecordItems({ friendId }: { friendId: string | undefined }) {
           <li key={record.id}>
             <Link
               href={sessionHref(record.sessionId, friendId)}
-              className="block py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+              className="block rounded-md px-2 py-2.5 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
             >
               <span className="flex flex-wrap justify-between gap-x-4">
                 <span className="font-medium break-words">{record.exerciseName}</span>

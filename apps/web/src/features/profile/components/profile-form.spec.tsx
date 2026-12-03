@@ -5,6 +5,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
+
 import { updateProfile } from '../api';
 
 import { ProfileForm } from './profile-form';
@@ -27,6 +29,7 @@ function renderForm(profile: UserProfile) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ProfileForm user={profile} />
+      <Toaster />
     </QueryClientProvider>,
   );
 }

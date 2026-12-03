@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api/api-error';
+import { confirmAction } from '@/lib/confirm';
 
 import { deleteTemplate, fetchTemplate, fetchTemplates } from '../api';
 
@@ -13,6 +14,7 @@ import { EditTemplate } from './edit-template';
 import { TemplateList } from './template-list';
 
 vi.mock('../api');
+vi.mock('@/lib/confirm');
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/features/exercises', () => ({ ExercisePicker: () => null }));
 
@@ -55,12 +57,12 @@ describe('TemplateList', () => {
     vi.mocked(fetchTemplates)
       .mockResolvedValueOnce({ items: [push], nextCursor: null })
       .mockResolvedValue({ items: [], nextCursor: null });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false).mockResolvedValue(true);
     renderWithQueries(<TemplateList />);
     const remove = await screen.findByRole('button', { name: 'Delete Push day' });
 
     await userEvent.click(remove);
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(confirmAction).toHaveBeenCalledOnce();
     expect(deleteTemplate).not.toHaveBeenCalled();
 
     await userEvent.click(remove);

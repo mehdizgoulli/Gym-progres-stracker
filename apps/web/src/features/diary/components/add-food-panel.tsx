@@ -54,9 +54,9 @@ export function AddFoodPanel({ autoFocus, date, mealType, onMealTypeChange }: Ad
   };
 
   return (
-    <section aria-label="Add food" className="space-y-4 rounded-md border bg-card p-4">
+    <section aria-label="Add food" className="surface space-y-4">
       <div className="flex items-center gap-4">
-        <h2 className="flex-1 text-lg font-semibold tracking-tight">Add food</h2>
+        <h2 className="flex-1 heading-card">Add food</h2>
         <Select
           aria-label="Meal"
           className="w-36"

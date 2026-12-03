@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
 import { ApiError } from '@/lib/api/api-error';
 
 import {
@@ -27,6 +28,7 @@ function renderPage() {
   render(
     <QueryClientProvider client={client}>
       <BodyOverview />
+      <Toaster />
     </QueryClientProvider>,
   );
 }
@@ -95,15 +97,16 @@ describe('BodyOverview', () => {
     expect(screen.queryByRole('region', { name: 'Waist' })).toBeNull();
   });
 
-  it('deletes a value after confirmation', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+  it('deletes a value, and can put it back', async () => {
     renderPage();
     const history = screen.getByRole('region', { name: 'Logged values' });
     const remove = await within(history).findByRole('button', { name: /^Delete 80.5 kg/ });
     await userEvent.click(remove);
-    expect(deleteMetric).not.toHaveBeenCalled();
-    await userEvent.click(remove);
-    expect(vi.mocked(deleteMetric).mock.calls[0]?.[0]).toBe('m1');
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(deleteMetric).toHaveBeenCalledWith('m1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(saveBodyMetrics).toHaveBeenCalledWith({
+      date: '2026-11-30',
+      metrics: [{ type: 'BODY_WEIGHT', value: 80.5 }],
+    });
   });
 });

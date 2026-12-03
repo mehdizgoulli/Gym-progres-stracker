@@ -33,8 +33,11 @@ test('become friends, share workouts, look at them, and stop sharing', async ({
     friend.email,
   );
 
-  await friendPage.goto('/friends');
+  await friendPage.goto('/');
+  await friendPage.getByRole('button', { name: 'Notifications, 1 new' }).click();
   await friendPage.getByRole('button', { name: `Accept ${owner.displayName}` }).click();
+  await expect(friendPage.getByText('You and Owner are now friends')).toBeVisible();
+  await friendPage.goto('/friends');
   const friends = friendPage.getByRole('region', { name: 'My friends', exact: true });
   await expect(friends).toContainText('Shares nothing with you');
   await friends.getByRole('link', { name: owner.displayName }).click();

@@ -1,73 +1,73 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
 
-@custom-variant dark (&:is(.dark *));
-
+/*
+ * The design system, see docs/adr/0011-design-system.md. Every colour is light-dark(light, dark), so
+ * the theme is nothing more than the `color-scheme` of an element.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.6 0.15 150);
-  /* Chart series: checked for contrast against the card surface of each theme. */
-  --chart-1: #257de0;
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  color-scheme: light dark;
+  --radius: 1.75rem;
+  --background: light-dark(#edf2ea, #0b1f1a);
+  --foreground: light-dark(#10302a, #eef5ee);
+  --card: light-dark(#ffffff, #143029);
+  --primary: light-dark(#10302a, #ffdb4d);
+  --primary-foreground: light-dark(#ffffff, #10302a);
+  --secondary: light-dark(#e3ebe0, #23483f);
+  --muted: light-dark(#e3ebe0, #1d3d35);
+  --muted-foreground: light-dark(#4b635d, #a9c0b7);
+  --accent: light-dark(#e3ebe0, #23483f);
+  --field: light-dark(#f6f9f4, #0f2721);
+  --destructive: light-dark(#b3261e, #ff9d8e);
+  --destructive-foreground: light-dark(#ffffff, #3a0d07);
+  --success: light-dark(#23733a, #8fcf92);
+  /* Chart series: at least 3:1 against the card of each theme. */
+  --chart-1: light-dark(#d9482a, #ff8468);
+  --border: light-dark(#d9e3d5, #2a4f45);
+  --input: light-dark(#7a928a, #5f8478);
+  --ring: light-dark(#10302a, #ffdb4d);
 }
-
-.dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.72 0.15 150);
-  --chart-1: #338ced;
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: var(--radius);
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.6, 1);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-field: var(--field);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-chart-1: var(--chart-1);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* The palette, the same in both themes. Always with ink text on top. */
+  --color-ink: #10302a;
+  --color-tomato: #ff6b4a;
+  --color-tomato-deep: #e84f2d;
+  --color-sky: #9cd3ff;
+  --color-lemon: #ffdb4d;
+  --color-leaf: #bfe8c0;
+  --color-leaf-deep: #8fcf92;
 }
 
 @layer base {
@@ -75,6 +75,105 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-foreground tabular-nums antialiased;
+  }
+  button:not(:disabled),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility heading-page {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.7rem + 2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+@utility heading-card {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+@utility surface {
+  border-radius: var(--radius);
+  background-color: var(--card);
+  color: var(--foreground);
+  padding: 1.25rem;
+  @media (width >= 40rem) {
+    padding: 1.625rem;
+  }
+}
+
+/*
+ * A coloured tile. It redefines the tokens for everything inside, so buttons, fields and charts on it
+ * need no special cases. Tiles are light in both themes.
+ *
+ * Every token must be listed: production builds resolve light-dark() once, at the root, so a tile cannot
+ * rely on its own color-scheme for the rest. globals.spec.ts checks this.
+ */
+@utility tile-* {
+  color-scheme: light;
+  --card: --value(--color-*);
+  --background: --value(--color-*);
+  --foreground: #10302a;
+  --muted-foreground: #1f443c;
+  --primary: #10302a;
+  --primary-foreground: #ffffff;
+  --destructive: #a11f17;
+  --destructive-foreground: #ffffff;
+  --success: #1d5f30;
+  --ring: #10302a;
+  --chart-1: #10302a;
+  --muted: rgb(255 255 255 / 0.5);
+  --accent: rgb(255 255 255 / 0.45);
+  --secondary: rgb(255 255 255 / 0.65);
+  --field: rgb(255 255 255 / 0.6);
+  --border: rgb(16 48 42 / 0.2);
+  --input: rgb(16 48 42 / 0.55);
+}
+
+/* The dark counterpart, for one accent per page. */
+@utility tile-night {
+  color-scheme: dark;
+  --card: #10302a;
+  --background: #10302a;
+  --foreground: #ffffff;
+  --muted-foreground: #b9cfc6;
+  --primary: #ffdb4d;
+  --primary-foreground: #10302a;
+  --destructive: #ff9d8e;
+  --destructive-foreground: #3a0d07;
+  --success: #8fcf92;
+  --ring: #ffdb4d;
+  --chart-1: #ff8468;
+  --muted: rgb(255 255 255 / 0.1);
+  --field: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.5);
+  --accent: rgb(255 255 255 / 0.1);
+  --secondary: rgb(255 255 255 / 0.14);
+  --border: rgb(255 255 255 / 0.16);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(0.5rem);
+  }
+}
+@utility animate-pop-in {
+  animation: pop-in 0.22s var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

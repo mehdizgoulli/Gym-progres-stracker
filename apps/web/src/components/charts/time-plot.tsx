@@ -110,7 +110,7 @@ export function TimePlot({ points, range, unit }: TimePlotProps) {
             dataKey={hasAverage ? 'average' : 'value'}
             type="linear"
             stroke="var(--chart-1)"
-            strokeWidth={2}
+            strokeWidth={3}
             strokeLinejoin="round"
             strokeLinecap="round"
             isAnimationActive={false}

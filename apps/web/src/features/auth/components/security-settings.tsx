@@ -3,12 +3,12 @@
 import { PASSWORD_MIN_LENGTH, changePasswordSchema } from '@gym/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { FormError, FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { sessionManager } from '@/lib/auth/session';
 import { applyApiError, errorMessage } from '@/lib/form-errors';
 
@@ -20,14 +20,12 @@ export function ChangePasswordForm() {
     defaultValues: { currentPassword: '', newPassword: '' },
   });
   const { errors, isSubmitting } = form.formState;
-  const [changed, setChanged] = useState(false);
 
   const submit = form.handleSubmit(async (input) => {
-    setChanged(false);
     try {
       sessionManager.start(await changePassword(input));
       form.reset();
-      setChanged(true);
+      toast.success('Password changed');
     } catch (error) {
       applyApiError(error, ['currentPassword', 'newPassword'], form.setError);
     }
@@ -37,8 +35,7 @@ export function ChangePasswordForm() {
     <form method="post" noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
       <FormField label="Current password" error={errors.currentPassword?.message}>
         {(control) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             {...control}
             {...form.register('currentPassword')}
@@ -51,8 +48,7 @@ export function ChangePasswordForm() {
         hint={`At least ${PASSWORD_MIN_LENGTH} characters. Your other devices will be logged out.`}
       >
         {(control) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             {...control}
             {...form.register('newPassword')}
@@ -60,8 +56,7 @@ export function ChangePasswordForm() {
         )}
       </FormField>
       <FormError message={errors.root?.message} />
-      {changed && <p role="status">Password changed</p>}
-      <Button type="submit" variant="outline" disabled={isSubmitting}>
+      <Button type="submit" variant="outline" isPending={isSubmitting}>
         Change password
       </Button>
     </form>

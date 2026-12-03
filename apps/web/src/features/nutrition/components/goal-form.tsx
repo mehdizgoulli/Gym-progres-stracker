@@ -1,8 +1,8 @@
 import { activityLevelSchema, nutritionGoalTypeSchema, todayInTimezone } from '@gym/shared';
 import type { NutritionRequirement, UserProfile } from '@gym/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { FormError, FormField } from '@/components/form-field';
 import { NumberInput } from '@/components/number-input';
@@ -35,15 +35,13 @@ export function GoalForm({ user, missing }: GoalFormProps) {
   const needsPersonal = missing.some((item) => PERSONAL_REQUIREMENTS.includes(item));
   const saveMetrics = useSaveMetrics();
   const updateProfile = useUpdateProfile();
-  const [saved, setSaved] = useState(false);
   const form = useForm({
     resolver: zodResolver(goalFormSchema(needsWeight)),
     defaultValues: goalFieldsFrom(user),
   });
-  const { errors, isSubmitting, isDirty } = form.formState;
+  const { errors, isSubmitting } = form.formState;
 
   const submit = form.handleSubmit(async ({ weightKg, ...profile }) => {
-    setSaved(false);
     try {
       if (needsWeight && weightKg !== null) {
         await saveMetrics.mutateAsync({
@@ -52,7 +50,7 @@ export function GoalForm({ user, missing }: GoalFormProps) {
         });
       }
       form.reset(goalFieldsFrom(await updateProfile.mutateAsync(profile)));
-      setSaved(true);
+      toast.success('Goal saved', { id: 'goal' });
     } catch (error) {
       applyApiError(error, PROFILE_FIELDS, form.setError);
     }
@@ -63,10 +61,10 @@ export function GoalForm({ user, missing }: GoalFormProps) {
       method="post"
       noValidate
       aria-label="Your goal"
-      className="space-y-4 rounded-md border bg-card p-4"
+      className="surface space-y-4"
       onSubmit={(event) => void submit(event)}
     >
-      <h2 className="text-lg font-semibold tracking-tight">Your goal</h2>
+      <h2 className="heading-card">Your goal</h2>
       <FormField label="Goal" error={errors.goal?.message}>
         {(control) => (
           <Select {...control} {...form.register('goal', { setValueAs: emptyToNull })}>
@@ -162,12 +160,7 @@ export function GoalForm({ user, missing }: GoalFormProps) {
         </FormField>
       )}
       <FormError message={errors.root?.message} />
-      {saved && !isDirty && (
-        <p role="status" className="text-sm">
-          Saved
-        </p>
-      )}
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" isPending={isSubmitting}>
         {missing.length > 0 ? 'Calculate my targets' : 'Save'}
       </Button>
     </form>

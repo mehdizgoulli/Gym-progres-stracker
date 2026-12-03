@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+
+import { THEME_COOKIE, parseTheme } from '@/lib/theme';
 
 import './globals.css';
 import { Providers } from './providers';
@@ -12,10 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // The CSP nonce is per request, so every page must render dynamically for Next to apply it.
-  await connection();
+  // Reading a cookie also makes every page dynamic, which the per-request CSP nonce needs.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en">
+    // The theme menu changes the attribute in the browser.
+    <html lang="en" data-theme={theme} suppressHydrationWarning>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>
