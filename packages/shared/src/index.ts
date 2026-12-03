@@ -8,6 +8,7 @@ export * from './schemas/common.js';
 export * from './schemas/exercise.js';
 export * from './schemas/health.js';
 export * from './schemas/password.js';
+export * from './schemas/progress.js';
 export * from './schemas/user.js';
 export * from './schemas/workout-session.js';
 export * from './schemas/workout-template.js';

@@ -12,7 +12,8 @@
     "test": "prisma generate && vitest run --coverage",
     "test:int": "prisma generate && vitest run --config vitest.int.config.ts",
     "prisma": "prisma",
-    "invite:create": "tsx --env-file-if-exists=.env src/cli/create-invite.ts"
+    "invite:create": "tsx --env-file-if-exists=.env src/cli/create-invite.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env src/cli/seed-demo.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

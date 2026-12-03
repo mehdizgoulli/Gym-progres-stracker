@@ -10,6 +10,7 @@ import { ConfigModule } from './config/config.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ProgressModule } from './modules/progress/progress.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessions.module.js';
 import { WorkoutTemplatesModule } from './modules/workout-templates/workout-templates.module.js';
@@ -33,6 +34,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ExercisesModule,
     WorkoutTemplatesModule,
     WorkoutSessionsModule,
+    ProgressModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

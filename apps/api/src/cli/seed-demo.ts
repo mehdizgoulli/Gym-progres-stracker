@@ -1,0 +1,53 @@
+import { saveWorkoutSessionSchema, todayInTimezone } from '@gym/shared';
+
+import { AppConfig } from '../config/app-config.js';
+import { parseEnv } from '../config/env.schema.js';
+import { PasswordHasher } from '../modules/auth/password-hasher.js';
+import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+import { generateDemoSessions } from './demo-sessions.js';
+
+// Development only: (re)creates a demo account with months of training.
+// Usage: pnpm --filter api seed:demo
+const DEMO_EMAIL = 'demo@example.com';
+const DEMO_PASSWORD = 'demo account only';
+const TIMEZONE = 'Africa/Tunis';
+const WEEKS = 26;
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+
+const env = parseEnv(process.env);
+// The password is public, so this account must never exist on a reachable server.
+if (env.NODE_ENV === 'production' || !LOCAL_HOSTS.includes(new URL(env.DATABASE_URL).hostname)) {
+  throw new Error('The demo account can only be created in a local development database');
+}
+
+const prisma = new PrismaService(new AppConfig(env));
+try {
+  await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
+  const user = await prisma.user.create({
+    data: {
+      email: DEMO_EMAIL,
+      displayName: 'Demo',
+      passwordHash: await new PasswordHasher().hash(DEMO_PASSWORD),
+      timezone: TIMEZONE,
+    },
+  });
+  const library = await prisma.exercise.findMany({ where: { ownerId: null } });
+  const idByName = new Map(library.map((exercise) => [exercise.name, exercise.id]));
+
+  const repository = new WorkoutSessionsRepository(prisma);
+  const sessions = generateDemoSessions(todayInTimezone(TIMEZONE, new Date()), WEEKS);
+  for (const { exercises, ...session } of sessions) {
+    const input = saveWorkoutSessionSchema.parse({
+      ...session,
+      exercises: exercises.map(({ name, sets }) => ({ exerciseId: idByName.get(name), sets })),
+    });
+    await repository.create(user.id, input);
+  }
+  process.stdout.write(
+    `${sessions.length} workouts created. Log in as ${DEMO_EMAIL} / ${DEMO_PASSWORD}\n`,
+  );
+} finally {
+  await prisma.$disconnect();
+}

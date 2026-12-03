@@ -1,0 +1,53 @@
+import { z } from 'zod';
+
+import { daysBetween } from '../domain/dates.js';
+
+import { exerciseSchema, muscleGroupSchema } from './exercise.js';
+import { personalRecordSchema } from './workout-session.js';
+
+/** Two years, leap day included. Keeps one request from aggregating a whole lifetime. */
+export const PROGRESS_MAX_RANGE_DAYS = 731;
+
+const dateRange = { from: z.iso.date(), to: z.iso.date() };
+const isValidRange = ({ from, to }: { from: string; to: string }) =>
+  from <= to && daysBetween(from, to) <= PROGRESS_MAX_RANGE_DAYS;
+const rangeError = {
+  error: `The range must be in order and span at most ${PROGRESS_MAX_RANGE_DAYS} days`,
+  path: ['to'],
+};
+
+export const progressRangeSchema = z.object(dateRange).refine(isValidRange, rangeError);
+export type ProgressRange = z.infer<typeof progressRangeSchema>;
+
+export const strengthTrendQuerySchema = z
+  .object({ ...dateRange, exerciseId: z.uuid() })
+  .refine(isValidRange, rangeError);
+export type StrengthTrendQuery = z.infer<typeof strengthTrendQuerySchema>;
+
+/** The best estimated 1RM of each training day that has one. */
+export const strengthTrendSchema = z.array(
+  z.object({ date: z.iso.date(), e1rmKg: z.number().positive() }),
+);
+export type StrengthTrend = z.infer<typeof strengthTrendSchema>;
+
+/** Every week that overlaps the range, including those without training. Weeks are never cut. */
+export const weeklyVolumeSchema = z.array(
+  z.object({
+    /** A Monday. */
+    weekStart: z.iso.date(),
+    totalKg: z.number(),
+    byMuscleGroup: z.partialRecord(muscleGroupSchema, z.number()),
+  }),
+);
+export type WeeklyVolume = z.infer<typeof weeklyVolumeSchema>;
+
+/** Exercises that have a strength trend, most trained first. */
+export const trainedExercisesSchema = z.array(exerciseSchema);
+
+export const recordTimelineItemSchema = personalRecordSchema.omit({ setId: true }).extend({
+  id: z.uuid(),
+  date: z.iso.date(),
+  sessionId: z.uuid(),
+  exerciseName: z.string(),
+});
+export type RecordTimelineItem = z.infer<typeof recordTimelineItemSchema>;
