@@ -46,13 +46,13 @@ export function EditSession({ id }: { id: string }) {
   return <SessionEditor key={id} sessionId={id} initialFields={fieldsFromSession(query.data)} />;
 }
 
-export function ViewSession({ id }: { id: string }) {
-  const query = useWorkoutSession(id);
+export function ViewSession({ id, friendId }: { id: string; friendId?: string }) {
+  const query = useWorkoutSession(id, friendId);
   if (query.isPending) return <Skeleton className="h-64 w-full" />;
   if (query.isError) {
     return <LoadError what="workout" error={query.error} onRetry={query.refetch} />;
   }
-  return <SessionDetail session={query.data} />;
+  return <SessionDetail session={query.data} isReadOnly={friendId !== undefined} />;
 }
 
 interface LoadErrorProps {

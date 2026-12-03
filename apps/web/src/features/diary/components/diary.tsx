@@ -1,19 +1,18 @@
 'use client';
 
-import { addDays, mealTypeSchema, todayInTimezone } from '@gym/shared';
+import { mealTypeSchema, todayInTimezone } from '@gym/shared';
 import type { MealType } from '@gym/shared';
 import { useRef, useState } from 'react';
 
 import { QueryError } from '@/components/query-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
 
 import { useDay } from '../hooks';
 
 import { AddFoodPanel } from './add-food-panel';
-import { DaySummary } from './day-summary';
+import { DateNavigation } from './date-navigation';
+import { OwnDaySummary } from './day-summary';
 import { MealSection } from './meal-section';
 
 export function Diary() {
@@ -50,61 +49,6 @@ export function Diary() {
   );
 }
 
-interface DateNavigationProps {
-  date: string;
-  today: string;
-  onChange: (date: string) => void;
-}
-
-function DateNavigation({ date, today, onChange }: DateNavigationProps) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label="Previous day"
-        onClick={() => {
-          onChange(addDays(date, -1));
-        }}
-      >
-        <span aria-hidden="true">‹</span>
-      </Button>
-      <Input
-        type="date"
-        aria-label="Day"
-        className="w-40"
-        max={today}
-        value={date}
-        onChange={(event) => {
-          // Empty while a date is being typed.
-          if (event.target.value !== '') onChange(event.target.value);
-        }}
-      />
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label="Next day"
-        disabled={date >= today}
-        onClick={() => {
-          onChange(addDays(date, 1));
-        }}
-      >
-        <span aria-hidden="true">›</span>
-      </Button>
-      {date !== today && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            onChange(today);
-          }}
-        >
-          Today
-        </Button>
-      )}
-    </div>
-  );
-}
-
 function DayView({ date, onAddFood }: { date: string; onAddFood: (meal: MealType) => void }) {
   const query = useDay(date);
   if (query.isPending) return <Skeleton className="h-96 w-full" />;
@@ -113,7 +57,7 @@ function DayView({ date, onAddFood }: { date: string; onAddFood: (meal: MealType
 
   return (
     <div className="min-w-0 space-y-6">
-      <DaySummary date={date} totals={totals} />
+      <OwnDaySummary date={date} totals={totals} />
       {mealTypeSchema.options.map((meal) => (
         <MealSection
           key={meal}

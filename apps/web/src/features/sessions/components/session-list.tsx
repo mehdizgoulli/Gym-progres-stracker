@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
 import { formatDate } from '@/lib/format-date';
+import { sessionHref } from '@/lib/session-href';
 import { formatWeight } from '@/lib/weight';
 
 import { useSessions } from '../hooks';
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-export function SessionList() {
+/** Without a friend id, our own. */
+export function SessionList({ friendId }: { friendId?: string }) {
   const { units } = useUserSettings();
-  const query = useSessions();
+  const query = useSessions(friendId);
   if (query.isPending) return <Skeleton className="h-24 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
 
@@ -30,7 +32,7 @@ export function SessionList() {
         {sessions.map((session) => (
           <li key={session.id}>
             <Link
-              href={`/workouts/sessions/${session.id}`}
+              href={sessionHref(session.id, friendId)}
               className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 outline-none hover:bg-accent focus-visible:bg-accent"
             >
               <span className="min-w-0 flex-1 font-medium break-words">{session.name}</span>

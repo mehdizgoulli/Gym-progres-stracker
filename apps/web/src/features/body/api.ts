@@ -9,6 +9,7 @@ import type {
 } from '@gym/shared';
 import { z } from 'zod';
 
+import { ownerPath } from '@/lib/api/owner-path';
 import { toQueryString } from '@/lib/api/query-string';
 import { apiClient } from '@/lib/auth/session';
 
@@ -35,11 +36,22 @@ export function fetchMetrics(
   });
 }
 
+/** Friends share body weight and the other measurements separately, so those have two paths. */
+function trendPath({ type, ...range }: BodyMetricTrendQuery, friendId: string | undefined): string {
+  if (friendId === undefined) return `${PATH}/trend${toQueryString({ ...range, type })}`;
+  const path =
+    type === 'BODY_WEIGHT'
+      ? `/body-weight${toQueryString(range)}`
+      : `/measurements${toQueryString({ ...range, type })}`;
+  return ownerPath(path, friendId);
+}
+
 export function fetchMetricTrend(
   query: BodyMetricTrendQuery,
+  friendId: string | undefined,
   signal: AbortSignal,
 ): Promise<BodyMetricTrend> {
-  return apiClient.request(`${PATH}/trend${toQueryString({ ...query })}`, {
+  return apiClient.request(trendPath(query, friendId), {
     schema: bodyMetricTrendSchema,
     signal,
   });

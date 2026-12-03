@@ -14,7 +14,13 @@ import { formatWeight } from '@/lib/weight';
 
 import { useDeleteSession } from '../hooks';
 
-export function SessionDetail({ session }: { session: WorkoutSession }) {
+interface SessionDetailProps {
+  session: WorkoutSession;
+  /** A friend's workout can only be looked at. */
+  isReadOnly: boolean;
+}
+
+export function SessionDetail({ session, isReadOnly }: SessionDetailProps) {
   const { units } = useUserSettings();
   const recordCount = session.exercises.reduce((sum, item) => sum + item.records.length, 0);
 
@@ -39,7 +45,7 @@ export function SessionDetail({ session }: { session: WorkoutSession }) {
           <ExerciseDetail key={item.exercise.id} item={item} units={units} />
         ))}
       </ul>
-      <SessionActions session={session} />
+      {!isReadOnly && <SessionActions session={session} />}
     </article>
   );
 }

@@ -1,39 +1,43 @@
 import type { ProgressRange, StrengthTrendQuery } from '@gym/shared';
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { PROGRESS_QUERY_KEY } from '@/lib/api/query-keys';
 
 import { fetchRecords, fetchStrengthTrend, fetchTrainedExercises, fetchWeeklyVolume } from './api';
 
-export function useTrainedExercises() {
+export function useTrainedExercises(friendId?: string) {
   return useQuery({
-    queryKey: [...PROGRESS_QUERY_KEY, 'exercises'],
-    queryFn: ({ signal }) => fetchTrainedExercises(signal),
+    queryKey: [...PROGRESS_QUERY_KEY, 'exercises', friendId],
+    queryFn: ({ signal }) => fetchTrainedExercises(friendId, signal),
   });
 }
 
-export function useStrengthTrend(query: StrengthTrendQuery) {
+export function useStrengthTrend(query: StrengthTrendQuery, friendId?: string) {
   return useQuery({
-    queryKey: [...PROGRESS_QUERY_KEY, 'strength', query] as const,
-    queryFn: ({ signal }) => fetchStrengthTrend(query, signal),
+    queryKey: [...PROGRESS_QUERY_KEY, 'strength', query, friendId] as const,
+    queryFn: ({ signal }) => fetchStrengthTrend(query, friendId, signal),
     // Another period may keep the old chart while loading, another exercise must not.
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[2].exerciseId === query.exerciseId ? previous : undefined,
+      previousQuery?.queryKey[2].exerciseId === query.exerciseId &&
+      previousQuery.queryKey[3] === friendId
+        ? previous
+        : undefined,
   });
 }
 
-export function useWeeklyVolume(range: ProgressRange) {
+export function useWeeklyVolume(range: ProgressRange, friendId?: string) {
   return useQuery({
-    queryKey: [...PROGRESS_QUERY_KEY, 'volume', range],
-    queryFn: ({ signal }) => fetchWeeklyVolume(range, signal),
-    placeholderData: keepPreviousData,
+    queryKey: [...PROGRESS_QUERY_KEY, 'volume', range, friendId] as const,
+    queryFn: ({ signal }) => fetchWeeklyVolume(range, friendId, signal),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === friendId ? previous : undefined,
   });
 }
 
-export function useRecords() {
+export function useRecords(friendId?: string) {
   return useInfiniteQuery({
-    queryKey: [...PROGRESS_QUERY_KEY, 'records'],
-    queryFn: ({ pageParam, signal }) => fetchRecords(pageParam, signal),
+    queryKey: [...PROGRESS_QUERY_KEY, 'records', friendId],
+    queryFn: ({ pageParam, signal }) => fetchRecords(pageParam, friendId, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });

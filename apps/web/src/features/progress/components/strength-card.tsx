@@ -20,17 +20,18 @@ const TimePlot = dynamic(
 );
 
 interface StrengthCardProps {
+  friendId: string | undefined;
   /** Most trained first; the first one is shown until the user picks another. */
   exercises: [Exercise, ...Exercise[]];
   range: ProgressRange;
 }
 
-export function StrengthCard({ exercises, range }: StrengthCardProps) {
+export function StrengthCard({ friendId, exercises, range }: StrengthCardProps) {
   const { units } = useUserSettings();
   const [pickedId, setPickedId] = useState(exercises[0].id);
   // The picked exercise can disappear when its last workout is deleted.
   const exercise = exercises.find((item) => item.id === pickedId) ?? exercises[0];
-  const query = useStrengthTrend({ ...range, exerciseId: exercise.id });
+  const query = useStrengthTrend({ ...range, exerciseId: exercise.id }, friendId);
 
   if (query.isPending) return <Skeleton className="h-96 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;

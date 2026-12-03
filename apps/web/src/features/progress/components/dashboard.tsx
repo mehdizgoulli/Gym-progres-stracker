@@ -17,28 +17,33 @@ import { RecordTimeline } from './record-timeline';
 import { StrengthCard } from './strength-card';
 import { VolumeCards } from './volume-card';
 
-export function Dashboard() {
+/** Without a friend id, our own. */
+export function Dashboard({ friendId }: { friendId?: string }) {
   const { timezone } = useUserSettings();
   const [weeks, setWeeks] = useState<number>(DEFAULT_PERIOD_WEEKS);
-  const exercises = useTrainedExercises();
+  const exercises = useTrainedExercises(friendId);
 
   if (exercises.isPending) return <Skeleton className="h-96 w-full" />;
   if (exercises.isError) return <QueryError error={exercises.error} onRetry={exercises.refetch} />;
 
   const [first, ...others] = exercises.data;
-  if (!first) return <FirstSteps />;
+  if (!first) return friendId === undefined ? <FirstSteps /> : <NothingYet />;
   const range = rangeOfWeeks(weeks, todayInTimezone(timezone, new Date()));
 
   return (
     <div className="space-y-6">
       <PeriodSelect weeks={weeks} onChange={setWeeks} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <StrengthCard exercises={[first, ...others]} range={range} />
-        <VolumeCards range={range} />
-        <RecordTimeline />
+        <StrengthCard friendId={friendId} exercises={[first, ...others]} range={range} />
+        <VolumeCards friendId={friendId} range={range} />
+        <RecordTimeline friendId={friendId} />
       </div>
     </div>
   );
+}
+
+function NothingYet() {
+  return <p className="text-sm text-muted-foreground">No weights logged yet.</p>;
 }
 
 function FirstSteps() {

@@ -23,10 +23,16 @@ const VolumePlot = dynamic(() => import('./volume-plot').then((file) => file.Vol
 });
 
 /** The weekly chart and the muscle ranking, which are two views of the same numbers. */
-export function VolumeCards({ range }: { range: ProgressRange }) {
+export function VolumeCards({
+  friendId,
+  range,
+}: {
+  friendId: string | undefined;
+  range: ProgressRange;
+}) {
   const { units } = useUserSettings();
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>();
-  const query = useWeeklyVolume(range);
+  const query = useWeeklyVolume(range, friendId);
 
   if (query.isPending) return <Skeleton className="h-96 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
