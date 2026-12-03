@@ -240,6 +240,18 @@ refresh token revokes the session family.
 
 **Done when:** the authorization matrix passes 100% and no friend endpoint allows writes.
 
+**Retro (2026-12-03):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0010.
+- The friend pages reuse the owner's charts, diary and workout view, so both always look the same.
+- Security review of every endpoint that takes another user's id: no open finding. The matrix test also
+  fails when someone adds a friend route without covering it. Breaking the policy on purpose, in three
+  ways, made it fail each time.
+- Accepted: the answer to a friend request tells a logged-in member whether an email is registered
+  (limited to 10 requests a minute).
+- Known limits: the same sharing settings apply to all friends, and a new request is only seen on the
+  friends page (no notification).
+
 ---
 
 ## Design sprint — after Sprint 8, before any deployment
