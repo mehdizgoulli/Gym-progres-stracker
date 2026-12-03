@@ -11,5 +11,6 @@ import { BodyMetricsService } from './body-metrics.service.js';
   imports: [UsersModule, NutritionGoalsModule],
   controllers: [BodyMetricsController],
   providers: [BodyMetricsService, BodyMetricsRepository],
+  exports: [BodyMetricsService],
 })
 export class BodyMetricsModule {}

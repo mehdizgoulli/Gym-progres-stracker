@@ -12,6 +12,7 @@ import { BodyMetricsModule } from './modules/body-metrics/body-metrics.module.js
 import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { FoodLogModule } from './modules/food-log/food-log.module.js';
 import { FoodsModule } from './modules/foods/foods.module.js';
+import { FriendsModule } from './modules/friends/friends.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MealTemplatesModule } from './modules/meal-templates/meal-templates.module.js';
 import { NutritionGoalsModule } from './modules/nutrition-goals/nutrition-goals.module.js';
@@ -45,6 +46,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     FoodsModule,
     FoodLogModule,
     MealTemplatesModule,
+    FriendsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -7,6 +7,7 @@ import { PasswordHasher } from '../modules/auth/password-hasher.js';
 import { BodyMetricsRepository } from '../modules/body-metrics/body-metrics.repository.js';
 import { FoodLogRepository } from '../modules/food-log/food-log.repository.js';
 import { FoodsRepository } from '../modules/foods/foods.repository.js';
+import { FriendsRepository } from '../modules/friends/friends.repository.js';
 import { NutritionGoalsRepository } from '../modules/nutrition-goals/nutrition-goals.repository.js';
 import { NutritionGoalsService } from '../modules/nutrition-goals/nutrition-goals.service.js';
 import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
@@ -16,12 +17,13 @@ import { generateDemoBodyMetrics } from './demo-body-metrics.js';
 import { generateDemoMeals } from './demo-meals.js';
 import { generateDemoSessions } from './demo-sessions.js';
 
-// Development only: (re)creates a demo account with months of training and measurements.
+// Development only: (re)creates a demo account with months of data, and a friend of it.
 // Usage: pnpm --filter api seed:demo
-const DEMO_EMAIL = 'demo@example.com';
+const DEMO = { email: 'demo@example.com', displayName: 'Demo', weeks: 26 };
+/** Shares everything but measurements with the demo account. */
+const FRIEND = { email: 'friend@example.com', displayName: 'Demo friend', weeks: 14 };
 const DEMO_PASSWORD = 'demo account only';
 const TIMEZONE = 'Africa/Tunis';
-const WEEKS = 26;
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 
 const env = parseEnv(process.env);
@@ -31,12 +33,14 @@ if (env.NODE_ENV === 'production' || !LOCAL_HOSTS.includes(new URL(env.DATABASE_
 }
 
 const prisma = new PrismaService(new AppConfig(env));
-try {
-  await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
+const today = todayInTimezone(TIMEZONE, new Date());
+
+async function recreateAccount({ email, displayName, weeks }: typeof DEMO): Promise<string> {
+  await prisma.user.deleteMany({ where: { email } });
   const user = await prisma.user.create({
     data: {
-      email: DEMO_EMAIL,
-      displayName: 'Demo',
+      email,
+      displayName,
       passwordHash: await new PasswordHasher().hash(DEMO_PASSWORD),
       timezone: TIMEZONE,
       sex: 'MALE',
@@ -50,8 +54,7 @@ try {
   const idByName = new Map(library.map((exercise) => [exercise.name, exercise.id]));
 
   const repository = new WorkoutSessionsRepository(prisma);
-  const today = todayInTimezone(TIMEZONE, new Date());
-  const sessions = generateDemoSessions(today, WEEKS);
+  const sessions = generateDemoSessions(today, weeks);
   for (const { exercises, ...session } of sessions) {
     const input = saveWorkoutSessionSchema.parse({
       ...session,
@@ -60,7 +63,7 @@ try {
     await repository.create(user.id, input);
   }
   const bodyMetrics = new BodyMetricsRepository(prisma);
-  for (const day of generateDemoBodyMetrics(today, WEEKS)) await bodyMetrics.save(user.id, day);
+  for (const day of generateDemoBodyMetrics(today, weeks)) await bodyMetrics.save(user.id, day);
   await new NutritionGoalsService(new NutritionGoalsRepository(prisma)).recalculate(user.id);
 
   const foodLog = new FoodLogRepository(prisma);
@@ -76,9 +79,20 @@ try {
     for (const { grams, ...food } of foods) items.push({ foodId: await demoFoodId(food), grams });
     await foodLog.create(user.id, { date, mealType, items });
   }
+  return user.id;
+}
+
+try {
+  const demoId = await recreateAccount(DEMO);
+  const friendId = await recreateAccount(FRIEND);
+  const friends = new FriendsRepository(prisma);
+  await friends.request(friendId, demoId);
+  await friends.request(demoId, friendId);
+  await friends.updateSharing(demoId, { workouts: true });
+  await friends.updateSharing(friendId, { workouts: true, bodyWeight: true, nutrition: true });
 
   process.stdout.write(
-    `${sessions.length} workouts created. Log in as ${DEMO_EMAIL} / ${DEMO_PASSWORD}\n`,
+    `Accounts created: ${DEMO.email} and ${FRIEND.email}. Password of both: ${DEMO_PASSWORD}\n`,
   );
 } finally {
   await prisma.$disconnect();

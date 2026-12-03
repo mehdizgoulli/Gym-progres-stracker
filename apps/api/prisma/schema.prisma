@@ -64,18 +64,21 @@ model User {
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  refreshTokens  RefreshToken[]
-  authEvents     AuthEvent[]
-  inviteCode     InviteCode?
-  exercises      Exercise[]
-  templates      WorkoutTemplate[]
-  sessions       WorkoutSession[]
-  records        PersonalRecord[]
-  bodyMetrics    BodyMetric[]
-  nutritionGoals NutritionGoal[]
-  foods          Food[]
-  foodLogs       FoodLog[]
-  mealTemplates  MealTemplate[]
+  refreshTokens       RefreshToken[]
+  authEvents          AuthEvent[]
+  inviteCode          InviteCode?
+  exercises           Exercise[]
+  templates           WorkoutTemplate[]
+  sessions            WorkoutSession[]
+  records             PersonalRecord[]
+  bodyMetrics         BodyMetric[]
+  nutritionGoals      NutritionGoal[]
+  foods               Food[]
+  foodLogs            FoodLog[]
+  mealTemplates       MealTemplate[]
+  sentFriendships     Friendship[]      @relation("requester")
+  receivedFriendships Friendship[]      @relation("addressee")
+  sharingSettings     SharingSettings?
 
   @@map("users")
 }
@@ -437,4 +440,43 @@ model MealTemplateItem {
   @@unique([templateId, position])
   @@index([foodId])
   @@map("meal_template_items")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+/// At most one row per pair of users, whoever asked; a unique index on the unordered pair enforces it
+/// (Prisma cannot express it, see the migration). For BLOCKED, the requester is the one who blocked.
+model Friendship {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  requesterId String           @map("requester_id") @db.Uuid
+  addresseeId String           @map("addressee_id") @db.Uuid
+  status      FriendshipStatus
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requester User @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@index([requesterId])
+  @@index([addresseeId])
+  @@map("friendships")
+}
+
+/// What all friends of a user may see. No row means nothing.
+model SharingSettings {
+  userId       String   @id @map("user_id") @db.Uuid
+  workouts     Boolean  @default(false)
+  bodyWeight   Boolean  @default(false) @map("body_weight")
+  measurements Boolean  @default(false)
+  nutrition    Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sharing_settings")
 }
