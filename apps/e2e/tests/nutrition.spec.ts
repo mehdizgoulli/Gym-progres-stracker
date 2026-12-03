@@ -4,7 +4,7 @@ import { logInAsNewUser } from '../support/user.js';
 
 test('set a goal, get targets, and see them follow body weight and goal', async ({ page }) => {
   await logInAsNewUser(page);
-  await page.goto('/nutrition');
+  await page.goto('/nutrition/targets');
 
   const form = page.getByRole('form', { name: 'Your goal' });
   await form.getByLabel('Goal', { exact: true }).selectOption({ label: 'Keep my weight' });
@@ -32,5 +32,7 @@ test('set a goal, get targets, and see them follow body weight and goal', async 
 
   // (10 × 78 + 6.25 × 180 − 5 × 30 + 5) × 1.55 × 0.8
   await page.getByRole('link', { name: 'Nutrition' }).click();
+  await expect(page.getByRole('region', { name: 'Day total' })).toContainText('of 2,182 kcal');
+  await page.getByRole('link', { name: 'My targets' }).click();
   await expect(targets.getByText('2,182 kcal', { exact: true })).toBeVisible();
 });

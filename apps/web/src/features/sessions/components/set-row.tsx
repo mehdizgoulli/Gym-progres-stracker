@@ -5,13 +5,10 @@ import type { Control, FieldErrors } from 'react-hook-form';
 
 import { NumberInput } from '@/components/number-input';
 import { Button } from '@/components/ui/button';
-import { parseDecimal } from '@/lib/parse-decimal';
+import { decimalToText, parseDecimal } from '@/lib/parse-decimal';
 import { textToWeight, weightToText, weightUnit } from '@/lib/weight';
 
 import type { SessionFields, SetFields } from '../session-form';
-
-const numberToText = (value: number | null) =>
-  value === null || Number.isNaN(value) ? '' : String(value);
 
 interface SetRowProps {
   control: Control<SessionFields, unknown, SessionFields>;
@@ -102,9 +99,9 @@ export function SetRow(props: SetRowProps) {
                       inputMode="numeric"
                       aria-label={`Reps, ${label}`}
                       aria-invalid={errors?.reps !== undefined}
-                      placeholder={numberToText(previous?.reps ?? props.targetReps)}
+                      placeholder={decimalToText(previous?.reps ?? props.targetReps)}
                       value={field.value}
-                      toText={numberToText}
+                      toText={decimalToText}
                       fromText={parseDecimal}
                       onValueChange={field.onChange}
                       onBlur={field.onBlur}
@@ -122,9 +119,9 @@ export function SetRow(props: SetRowProps) {
                       ref={field.ref}
                       aria-label={`RPE, ${label}`}
                       aria-invalid={errors?.rpe !== undefined}
-                      placeholder={numberToText(previous?.rpe ?? null)}
+                      placeholder={decimalToText(previous?.rpe ?? null)}
                       value={field.value}
-                      toText={numberToText}
+                      toText={decimalToText}
                       fromText={parseDecimal}
                       onValueChange={field.onChange}
                       onBlur={field.onBlur}

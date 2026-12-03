@@ -215,6 +215,15 @@ refresh token revokes the session family.
 
 **Done when:** a full day of meals is logged in under 3 minutes with totals vs targets.
 
+**Retro (2026-12-03):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0009.
+- Changed: Open Food Facts is searched on request, not while typing, because their limits forbid it.
+  Nutrition values are fetched for the picked product only, since their search does not return them.
+- Added beyond the plan: recent foods with the portion used last, which is what makes logging quick.
+- Learned: check an external API with real requests before designing around its documentation.
+- Known limits: Open Food Facts is weak on unpackaged food. "Under 3 minutes" needs a real-life check.
+
 ---
 
 ## Sprint 8 — Friends & sharing
@@ -284,3 +293,4 @@ jumps the queue if it changes the data we store.
 - Friendly challenges between friends.
 - "Most reps" records for bodyweight exercises.
 - Screen to rename or delete custom exercises.
+- Built-in list of basic foods (rice, eggs, chicken, fruit) from a public nutrition table.
