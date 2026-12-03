@@ -69,14 +69,18 @@ removes a false PR.
 | MILD_CUT | −10% |
 | MAINTAIN | 0% |
 | LEAN_BULK | +10% |
+| BULK | +15% |
 
 **Safety floor:** the calorie target is never set below the user's BMR. When the floor applies,
 the API returns a flag so the UI explains that the target was raised.
 
+**Adults only:** Mifflin–St Jeor is not valid below 18 years, so no target is calculated.
+
 **Macros**
 - Protein: 2.0 g/kg body weight on CUT/MILD_CUT, 1.8 g/kg otherwise.
 - Fat: 25% of target kcal, with a minimum of 0.6 g/kg body weight.
-- Carbs: remaining kcal ÷ 4 (never negative; if it would be, reduce fat toward its minimum first).
+- Carbs: remaining kcal ÷ 4 (never negative; if it would be, reduce fat toward its minimum first,
+  then protein).
 - Energy per gram: protein 4, carbs 4, fat 9 kcal.
 
 **Recalculation:** a new `NutritionGoal` row (with `validFrom` = today in the user's timezone)
