@@ -8,15 +8,16 @@ Roles referenced below map to skills in `.claude/skills/`:
 **FS** fullstack-feature · **BE** backend-nestjs · **FE** frontend-nextjs · **QA** qa-testing ·
 **OPS** devops-pipeline · **SEC** security-review · **DOM** fitness-domain
 
-| Phase                  | Sprints    | Outcome                                                |
-| ---------------------- | ---------- | ------------------------------------------------------ |
-| 0. Foundation          | S0         | Monorepo, tooling, CI, local Docker stack              |
-| 1. Auth + training log | S1, S2, S3 | Secure accounts, exercises, templates, session logging |
-| 2. Strength dashboard  | S4         | 1RM, volume, PRs on charts                             |
-| 3. Body metrics        | S5         | Weight + measurements with trends                      |
-| 4. Nutrition           | S6, S7     | Calculated targets, food search, daily log             |
-| 5. Friends + sharing   | S8         | Friend requests, per-category sharing                  |
-| 6. Production          | S9         | Hardened VPS, CD pipeline, backups, monitoring         |
+| Phase                  | Sprints       | Outcome                                                |
+| ---------------------- | ------------- | ------------------------------------------------------ |
+| 0. Foundation          | S0            | Monorepo, tooling, CI, local Docker stack              |
+| 1. Auth + training log | S1, S2, S3    | Secure accounts, exercises, templates, session logging |
+| 2. Strength dashboard  | S4            | 1RM, volume, PRs on charts                             |
+| 3. Body metrics        | S5            | Weight + measurements with trends                      |
+| 4. Nutrition           | S6, S7        | Calculated targets, food search, daily log             |
+| 5. Friends + sharing   | S8            | Friend requests, per-category sharing                  |
+| 6. Design              | Design sprint | A distinctive, polished look in light and dark         |
+| 7. Production          | S9            | Hardened VPS, CD pipeline, backups, monitoring         |
 
 ---
 
@@ -149,9 +150,16 @@ refresh token revokes the session family.
 - **FE:** dashboard page: exercise selector + e1RM line chart, weekly volume bar chart, PR list.
   Loading skeletons, empty states, accessible chart summaries.
 - **QA:** integration tests with seeded realistic data; snapshot of aggregate results.
-- **OPS:** first deploy to a **staging** environment (can be the same VPS, separate compose project).
 
 **Done when:** after 4 weeks of seeded data the charts show correct trends.
+
+**Retro (2026-12-03):**
+
+- Delivered: strength trend, weekly volume, volume by muscle and the record timeline, in two PRs (API,
+  then web). Design choices in ADR 0006.
+- Changed: the staging deploy moved to Sprint 9. Everything about deployment now comes last.
+- Added beyond the plan: `pnpm --filter api seed:demo`, a local account with 6 months of training.
+- Learned: eleven muscle groups cannot share one stacked chart; a filter plus a ranked list says more.
 
 ---
 
@@ -210,8 +218,28 @@ refresh token revokes the session family.
 
 ---
 
+## Design sprint — after Sprint 8, before any deployment
+
+**Goal:** the app looks and feels like the work of a senior product designer and a senior frontend
+developer, not like a default component library.
+
+- **Direction first:** two or three visual directions shown on real screens (dashboard, logging grid,
+  login), one chosen together before anything is rebuilt.
+- **Design system:** colour, type, spacing, icons, motion and component states as tokens, for light and
+  dark mode, with a theme switch.
+- **Every screen redone** with it, for desktop and for a phone held in the gym, including empty, loading
+  and error states.
+- **Charts** restyled within the rules of ADR 0006.
+- **QA:** WCAG AA contrast, keyboard use, reduced motion, screenshots of key screens in both themes.
+
+**Done when:** you are proud to show it to your friends.
+
+---
+
 ## Sprint 9 — Production hardening & launch
 
+- **OPS:** choose the VPS and the domain together, then deploy to a **staging** environment first (can be
+  the same VPS, separate compose project).
 - **OPS:** VPS hardening script (SSH keys only, no root login, ufw 22/80/443, fail2ban,
   unattended-upgrades). `docker-compose.prod.yml` with Caddy, read-only containers, resource
   limits, internal network for Postgres. `deploy.yml`: build → Trivy scan (fail on HIGH/CRITICAL)
@@ -236,8 +264,6 @@ plate calculator, deload suggestions, PWA offline mode.
 Ideas collected during the sprints; sorted at the end of each one (now, later or never). An idea only
 jumps the queue if it changes the data we store.
 
-- Design sprint between S8 and S9: colours, dark mode, phone layout, charts.
-- Put the app online for 2 or 3 friends after S4, to learn from real use.
 - Rest timer between sets.
 - Weight suggestions ("last time 80 kg × 8, try 82.5").
 - Training streaks and a calendar.
