@@ -8,8 +8,10 @@ import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js
 import { AppConfig } from './config/app-config.js';
 import { ConfigModule } from './config/config.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { WorkoutTemplatesModule } from './modules/workout-templates/workout-templates.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -27,6 +29,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HealthModule,
     AuthModule,
     UsersModule,
+    ExercisesModule,
+    WorkoutTemplatesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

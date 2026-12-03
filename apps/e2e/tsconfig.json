@@ -1,5 +1,5 @@
 {
   "extends": "@gym/tsconfig/node.json",
   "compilerOptions": { "noEmit": true },
-  "include": ["tests", "playwright.config.ts", "eslint.config.js"]
+  "include": ["tests", "support", "playwright.config.ts", "eslint.config.js"]
 }
