@@ -80,7 +80,7 @@ function RecentFoods({ onPick }: Pick<FoodSearchProps, 'onPick'>) {
   if (query.data.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Search for a food to start. The ones you use will be listed here.
+        Search for a food, such as rice, egg or banana. The ones you use will be listed here.
       </p>
     );
   }
@@ -100,7 +100,7 @@ function KnownFoods({ search, onPick }: { search: string } & Pick<FoodSearchProp
   if (query.data.items.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Not used here yet. Search Open Food Facts, or create it yourself.
+        No food with this name here yet. Search Open Food Facts, or create it yourself.
       </p>
     );
   }

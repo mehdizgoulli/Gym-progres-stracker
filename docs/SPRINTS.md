@@ -222,7 +222,8 @@ refresh token revokes the session family.
   Nutrition values are fetched for the picked product only, since their search does not return them.
 - Added beyond the plan: recent foods with the portion used last, which is what makes logging quick.
 - Learned: check an external API with real requests before designing around its documentation.
-- Known limits: Open Food Facts is weak on unpackaged food. "Under 3 minutes" needs a real-life check.
+- Added right after the sprint: 155 basic foods (rice, eggs, chicken, fruit) from the USDA table.
+- Known limits: the basic foods have English names only. "Under 3 minutes" needs a real-life check.
 
 ---
 
@@ -293,4 +294,3 @@ jumps the queue if it changes the data we store.
 - Friendly challenges between friends.
 - "Most reps" records for bodyweight exercises.
 - Screen to rename or delete custom exercises.
-- Built-in list of basic foods (rice, eggs, chicken, fruit) from a public nutrition table.

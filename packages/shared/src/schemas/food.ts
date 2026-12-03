@@ -42,7 +42,7 @@ const per100gFields = {
 };
 export const nutrientsSchema = z.object(per100gFields);
 
-export const foodSourceSchema = z.enum(['CUSTOM', 'OPEN_FOOD_FACTS']);
+export const foodSourceSchema = z.enum(['CUSTOM', 'OPEN_FOOD_FACTS', 'USDA']);
 export type FoodSource = z.infer<typeof foodSourceSchema>;
 
 export const foodSchema = z.object({
