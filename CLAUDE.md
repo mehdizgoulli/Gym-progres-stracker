@@ -115,6 +115,7 @@ pnpm test:e2e                  # Playwright
 pnpm --filter api prisma migrate dev --name <name>
 pnpm --filter api prisma studio
 pnpm --filter api invite:create [--days 7]   # prints a single-use registration code
+pnpm --filter api seed:demo    # (re)creates a local demo account with 6 months of training
 docker compose -f infra/docker/docker-compose.yml --profile full up -d --build --wait
                                # production-like stack behind Caddy on :8080 (used by CI E2E)
 ```
