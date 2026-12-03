@@ -4,6 +4,8 @@ import { AppConfig } from '../config/app-config.js';
 import { parseEnv } from '../config/env.schema.js';
 import { PasswordHasher } from '../modules/auth/password-hasher.js';
 import { BodyMetricsRepository } from '../modules/body-metrics/body-metrics.repository.js';
+import { NutritionGoalsRepository } from '../modules/nutrition-goals/nutrition-goals.repository.js';
+import { NutritionGoalsService } from '../modules/nutrition-goals/nutrition-goals.service.js';
 import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -33,6 +35,11 @@ try {
       displayName: 'Demo',
       passwordHash: await new PasswordHasher().hash(DEMO_PASSWORD),
       timezone: TIMEZONE,
+      sex: 'MALE',
+      birthDate: new Date('1996-05-14'),
+      heightCm: 180,
+      activityLevel: 'MODERATE',
+      goal: 'MILD_CUT',
     },
   });
   const library = await prisma.exercise.findMany({ where: { ownerId: null } });
@@ -50,6 +57,7 @@ try {
   }
   const bodyMetrics = new BodyMetricsRepository(prisma);
   for (const day of generateDemoBodyMetrics(today, WEEKS)) await bodyMetrics.save(user.id, day);
+  await new NutritionGoalsService(new NutritionGoalsRepository(prisma)).recalculate(user.id);
 
   process.stdout.write(
     `${sessions.length} workouts created. Log in as ${DEMO_EMAIL} / ${DEMO_PASSWORD}\n`,

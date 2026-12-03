@@ -13,6 +13,8 @@ export const userProfileSelect = {
   heightCm: true,
   timezone: true,
   unitSystem: true,
+  activityLevel: true,
+  goal: true,
 } satisfies Prisma.UserSelect;
 
 export type UserProfileRow = Prisma.UserGetPayload<{ select: typeof userProfileSelect }>;
@@ -27,5 +29,7 @@ export function toUserProfile(row: UserProfileRow): UserProfile {
     heightCm: row.heightCm?.toNumber() ?? null,
     timezone: row.timezone,
     unitSystem: row.unitSystem,
+    activityLevel: row.activityLevel,
+    goal: row.goal,
   };
 }
