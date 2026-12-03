@@ -15,7 +15,7 @@ export default defineConfig({
       exclude: [
         'src/**/*.spec.{ts,tsx}',
         'src/lib/auth/session.ts',
-        'src/features/health/**/*.tsx',
+        'src/features/progress/components/*-plot.tsx',
       ],
       thresholds: { lines: 70, branches: 70, functions: 70, statements: 70 },
     },

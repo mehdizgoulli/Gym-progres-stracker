@@ -19,7 +19,8 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(dashboard).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText(/API: online/);
+  // A new account has nothing to chart yet.
+  await expect(page.getByRole('main').getByRole('link', { name: 'Log a workout' })).toBeVisible();
 
   // The access token only lives in memory, so a reload proves the silent refresh works.
   await page.reload();

@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
 
-import { ApiStatus } from '@/features/health/components/api-status';
+import { Dashboard } from '@/features/progress/components/dashboard';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
 export default function DashboardPage() {
   return (
-    <section className="space-y-4">
+    <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-      <p className="text-muted-foreground">
-        Your training, body and nutrition progress will appear here.
-      </p>
-      <ApiStatus />
-    </section>
+      <Dashboard />
+    </div>
   );
 }
