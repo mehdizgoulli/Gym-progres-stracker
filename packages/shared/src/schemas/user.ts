@@ -6,6 +6,19 @@ export type Sex = z.infer<typeof sexSchema>;
 export const unitSystemSchema = z.enum(['METRIC', 'IMPERIAL']);
 export type UnitSystem = z.infer<typeof unitSystemSchema>;
 
+export const activityLevelSchema = z.enum([
+  'SEDENTARY',
+  'LIGHT',
+  'MODERATE',
+  'VERY_ACTIVE',
+  'EXTRA_ACTIVE',
+]);
+export type ActivityLevel = z.infer<typeof activityLevelSchema>;
+
+/** Ordered from losing fastest to gaining fastest. */
+export const nutritionGoalTypeSchema = z.enum(['CUT', 'MILD_CUT', 'MAINTAIN', 'LEAN_BULK', 'BULK']);
+export type NutritionGoalType = z.infer<typeof nutritionGoalTypeSchema>;
+
 export const DISPLAY_NAME_MAX_LENGTH = 50;
 export const HEIGHT_CM_MIN = 100;
 export const HEIGHT_CM_MAX = 250;
@@ -50,6 +63,8 @@ export const userProfileSchema = z.object({
   heightCm: z.number().nullable(),
   timezone: z.string(),
   unitSystem: unitSystemSchema,
+  activityLevel: activityLevelSchema.nullable(),
+  goal: nutritionGoalTypeSchema.nullable(),
 });
 export type UserProfile = z.infer<typeof userProfileSchema>;
 
@@ -61,6 +76,8 @@ export const updateProfileSchema = z.object({
   heightCm: heightCmSchema.nullable().optional(),
   timezone: timezoneSchema.optional(),
   unitSystem: unitSystemSchema.optional(),
+  activityLevel: activityLevelSchema.nullable().optional(),
+  goal: nutritionGoalTypeSchema.nullable().optional(),
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
