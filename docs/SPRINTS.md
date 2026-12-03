@@ -194,6 +194,12 @@ refresh token revokes the session family.
 
 **Done when:** changing body weight updates today's targets and keeps history intact.
 
+**Retro (2026-12-03):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0008.
+- Changed: a fifth goal, "gain weight" (+15%), and no targets below 18 years.
+- Learned: "today" can move backwards when a user travels west, so a goal can be dated tomorrow.
+
 ---
 
 ## Sprint 7 — Food search & daily log
