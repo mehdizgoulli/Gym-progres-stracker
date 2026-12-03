@@ -52,8 +52,3 @@ export async function rebuildRecords(
   );
   await tx.personalRecord.createMany({ data: records });
 }
-
-/** Serializes a user's session changes; otherwise two could each miss the other's sets. */
-export async function lockUser(tx: Prisma.TransactionClient, userId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
-}

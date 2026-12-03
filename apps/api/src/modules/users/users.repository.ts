@@ -30,6 +30,8 @@ export class UsersRepository {
         heightCm: input.heightCm,
         timezone: input.timezone,
         unitSystem: input.unitSystem,
+        activityLevel: input.activityLevel,
+        goal: input.goal,
       },
       select: userProfileSelect,
     });

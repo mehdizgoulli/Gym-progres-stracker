@@ -11,6 +11,7 @@ import { Injectable } from '@nestjs/common';
 
 import { NotFoundError } from '../../common/errors/domain-errors.js';
 import { toPage } from '../../common/pagination/page.js';
+import { NutritionGoalsService } from '../nutrition-goals/nutrition-goals.service.js';
 import { UsersService } from '../users/users.service.js';
 
 import { BodyMetricsRepository } from './body-metrics.repository.js';
@@ -20,11 +21,16 @@ export class BodyMetricsService {
   constructor(
     private readonly metrics: BodyMetricsRepository,
     private readonly users: UsersService,
+    private readonly nutritionGoals: NutritionGoalsService,
   ) {}
 
   async save(userId: string, input: SaveBodyMetricsInput): Promise<BodyMetric[]> {
     await this.users.assertNotInFuture(userId, input.date);
-    return this.metrics.save(userId, input);
+    const saved = await this.metrics.save(userId, input);
+    if (saved.some((metric) => metric.type === 'BODY_WEIGHT')) {
+      await this.nutritionGoals.recalculate(userId);
+    }
+    return saved;
   }
 
   async list(userId: string, query: BodyMetricListQuery): Promise<Page<BodyMetric>> {
@@ -47,5 +53,6 @@ export class BodyMetricsService {
 
   async delete(userId: string, id: string): Promise<void> {
     if (!(await this.metrics.delete(userId, id))) throw new NotFoundError('BodyMetric');
+    await this.nutritionGoals.recalculate(userId);
   }
 }

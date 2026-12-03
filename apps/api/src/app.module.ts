@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { BodyMetricsModule } from './modules/body-metrics/body-metrics.module.js';
 import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { NutritionGoalsModule } from './modules/nutrition-goals/nutrition-goals.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessions.module.js';
@@ -37,6 +38,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     WorkoutSessionsModule,
     ProgressModule,
     BodyMetricsModule,
+    NutritionGoalsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

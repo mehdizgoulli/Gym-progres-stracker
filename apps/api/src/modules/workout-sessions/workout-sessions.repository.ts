@@ -9,11 +9,12 @@ import type {
 import { Injectable } from '@nestjs/common';
 
 import { fromIsoDate, toIsoDate } from '../../common/dates/iso-date.js';
+import { lockUser } from '../../common/db/lock-user.js';
 import { pageArgs } from '../../common/pagination/page.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
-import { lockUser, rebuildRecords } from './rebuild-records.js';
+import { rebuildRecords } from './rebuild-records.js';
 import {
   loggedSetSelect,
   sessionDetailSelect,

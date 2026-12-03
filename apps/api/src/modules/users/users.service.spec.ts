@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UnauthorizedError, ValidationError } from '../../common/errors/domain-errors.js';
+import type { NutritionGoalsService } from '../nutrition-goals/nutrition-goals.service.js';
 
 import type { UsersRepository } from './users.repository.js';
 import { UsersService } from './users.service.js';
@@ -10,7 +11,12 @@ const serviceReturning = (result: unknown) => {
     findProfile: vi.fn().mockResolvedValue(result),
     updateProfile: vi.fn().mockResolvedValue(result),
   };
-  return { repo, service: new UsersService(repo as unknown as UsersRepository) };
+  const recalculate = vi.fn();
+  const service = new UsersService(
+    repo as unknown as UsersRepository,
+    { recalculate } as unknown as NutritionGoalsService,
+  );
+  return { repo, recalculate, service };
 };
 
 describe('UsersService', () => {
@@ -19,10 +25,11 @@ describe('UsersService', () => {
   });
 
   it('scopes reads and updates to the given user', async () => {
-    const { repo, service } = serviceReturning({ id: 'user-1' });
+    const { repo, recalculate, service } = serviceReturning({ id: 'user-1' });
     await service.getProfile('user-1');
     await service.updateProfile('user-1', { displayName: 'Sam' });
     expect(repo.findProfile).toHaveBeenCalledWith('user-1');
+    expect(recalculate).toHaveBeenCalledWith('user-1');
     expect(repo.updateProfile).toHaveBeenCalledWith('user-1', { displayName: 'Sam' });
   });
 

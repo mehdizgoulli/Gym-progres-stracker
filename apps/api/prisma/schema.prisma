@@ -22,6 +22,22 @@ enum UnitSystem {
   IMPERIAL
 }
 
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  VERY_ACTIVE
+  EXTRA_ACTIVE
+}
+
+enum NutritionGoalType {
+  CUT
+  MILD_CUT
+  MAINTAIN
+  LEAN_BULK
+  BULK
+}
+
 enum AuthEventType {
   REGISTERED
   LOGIN_SUCCEEDED
@@ -33,27 +49,30 @@ enum AuthEventType {
 }
 
 model User {
-  id           String     @id @default(uuid(7)) @db.Uuid
+  id            String             @id @default(uuid(7)) @db.Uuid
   /// Always stored lowercase (normalized by the shared Zod schema).
-  email        String     @unique @db.VarChar(254)
-  passwordHash String     @map("password_hash")
-  displayName  String     @map("display_name") @db.VarChar(50)
-  sex          Sex?
-  birthDate    DateTime?  @map("birth_date") @db.Date
-  heightCm     Decimal?   @map("height_cm") @db.Decimal(4, 1)
-  timezone     String     @default("UTC") @db.VarChar(64)
-  unitSystem   UnitSystem @default(METRIC) @map("unit_system")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  email         String             @unique @db.VarChar(254)
+  passwordHash  String             @map("password_hash")
+  displayName   String             @map("display_name") @db.VarChar(50)
+  sex           Sex?
+  birthDate     DateTime?          @map("birth_date") @db.Date
+  heightCm      Decimal?           @map("height_cm") @db.Decimal(4, 1)
+  timezone      String             @default("UTC") @db.VarChar(64)
+  unitSystem    UnitSystem         @default(METRIC) @map("unit_system")
+  activityLevel ActivityLevel?     @map("activity_level")
+  goal          NutritionGoalType?
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  refreshTokens RefreshToken[]
-  authEvents    AuthEvent[]
-  inviteCode    InviteCode?
-  exercises     Exercise[]
-  templates     WorkoutTemplate[]
-  sessions      WorkoutSession[]
-  records       PersonalRecord[]
-  bodyMetrics   BodyMetric[]
+  refreshTokens  RefreshToken[]
+  authEvents     AuthEvent[]
+  inviteCode     InviteCode?
+  exercises      Exercise[]
+  templates      WorkoutTemplate[]
+  sessions       WorkoutSession[]
+  records        PersonalRecord[]
+  bodyMetrics    BodyMetric[]
+  nutritionGoals NutritionGoal[]
 
   @@map("users")
 }
@@ -298,4 +317,29 @@ model BodyMetric {
   // Also serves every query: they all filter by user and type and order by date.
   @@unique([userId, type, date])
   @@map("body_metrics")
+}
+
+/// Daily targets from validFrom until the next row. Derived from the profile and body weight, but kept
+/// with its inputs, because past days must keep the targets that applied then.
+model NutritionGoal {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  userId        String            @map("user_id") @db.Uuid
+  validFrom     DateTime          @map("valid_from") @db.Date
+  calories      Int               @db.SmallInt
+  proteinG      Int               @map("protein_g") @db.SmallInt
+  fatG          Int               @map("fat_g") @db.SmallInt
+  carbsG        Int               @map("carbs_g") @db.SmallInt
+  bmrKcal       Int               @map("bmr_kcal") @db.SmallInt
+  tdeeKcal      Int               @map("tdee_kcal") @db.SmallInt
+  isRaisedToBmr Boolean           @map("is_raised_to_bmr")
+  weightKg      Decimal           @map("weight_kg") @db.Decimal(5, 2)
+  activityLevel ActivityLevel     @map("activity_level")
+  goal          NutritionGoalType
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, validFrom])
+  @@map("nutrition_goals")
 }

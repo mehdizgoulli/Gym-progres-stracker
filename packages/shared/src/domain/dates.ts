@@ -36,3 +36,8 @@ export function isoWeeksInRange(from: string, to: string): string[] {
     addDays(first, week * DAYS_PER_WEEK),
   );
 }
+
+export function dateParts(isoDate: string): { year: number; month: number; day: number } {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+}

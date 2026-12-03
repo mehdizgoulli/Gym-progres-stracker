@@ -19,6 +19,8 @@ const user: UserProfile = {
   heightCm: 168.5,
   timezone: 'Africa/Tunis',
   unitSystem: 'METRIC',
+  activityLevel: null,
+  goal: null,
 };
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
 

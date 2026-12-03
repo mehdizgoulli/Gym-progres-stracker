@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotFoundError, ValidationError } from '../../common/errors/domain-errors.js';
+import type { NutritionGoalsService } from '../nutrition-goals/nutrition-goals.service.js';
 import type { UsersService } from '../users/users.service.js';
 
 import type { BodyMetricsRepository } from './body-metrics.repository.js';
@@ -20,9 +21,11 @@ describe('BodyMetricsService', () => {
     delete: vi.fn(),
   };
   const assertNotInFuture = vi.fn();
+  const recalculate = vi.fn();
   const service = new BodyMetricsService(
     repo as unknown as BodyMetricsRepository,
     { assertNotInFuture } as unknown as UsersService,
+    { recalculate } as unknown as NutritionGoalsService,
   );
 
   beforeEach(() => {
@@ -30,6 +33,7 @@ describe('BodyMetricsService', () => {
   });
 
   it('checks the date before saving', async () => {
+    repo.save.mockResolvedValue([]);
     await service.save('u', input);
     expect(repo.save).toHaveBeenCalledWith('u', input);
 
@@ -37,6 +41,15 @@ describe('BodyMetricsService', () => {
     assertNotInFuture.mockRejectedValue(new ValidationError([]));
     await expect(service.save('u', input)).rejects.toThrow(ValidationError);
     expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('recalculates nutrition goals for body weight only', async () => {
+    repo.save.mockResolvedValue([{ type: 'WAIST' }]);
+    await service.save('u', input);
+    expect(recalculate).not.toHaveBeenCalled();
+    repo.save.mockResolvedValue([{ type: 'WAIST' }, { type: 'BODY_WEIGHT' }]);
+    await service.save('u', input);
+    expect(recalculate).toHaveBeenCalledWith('u');
   });
 
   it('reads the six days before the range for the average', async () => {
