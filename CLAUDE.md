@@ -71,7 +71,8 @@ docs/                  SPRINTS.md, adr/, runbooks/
 
 - `User` (email, passwordHash, displayName, sex, birthDate, heightCm, activityLevel, goal,
   timezone, unitSystem) · `RefreshToken` (hashed, family, revokedAt) · `InviteCode` · `AuthEvent` (audit)
-- `Friendship` (requesterId, addresseeId, status) · `SharingSettings` (per-category booleans)
+- `Friendship` (requesterId, addresseeId, status; one per pair) · `SharingSettings` (per-category booleans,
+  the same for all friends) — read through `FriendAccessPolicy` only (ADR 0010)
 - `Exercise` (name, muscleGroup, loadType, ownerId? — none means global library) · `WorkoutTemplate` → `TemplateExercise`
 - `WorkoutSession` (userId, date, templateId?, notes) → `SetLog` (exerciseId, setNumber, weightKg, reps, rpe?, isWarmup)
 - `PersonalRecord` (userId, exerciseId, sessionId, type, reps?, value, previousValue?, setLogId?, achievedAt)
@@ -116,7 +117,7 @@ pnpm test:e2e                  # Playwright
 pnpm --filter api prisma migrate dev --name <name>
 pnpm --filter api prisma studio
 pnpm --filter api invite:create [--days 7]   # prints a single-use registration code
-pnpm --filter api seed:demo    # (re)creates a local demo account with 6 months of training
+pnpm --filter api seed:demo    # (re)creates two local demo accounts that are friends
 docker compose -f infra/docker/docker-compose.yml --profile full up -d --build --wait
                                # production-like stack behind Caddy on :8080 (used by CI E2E)
 ```
