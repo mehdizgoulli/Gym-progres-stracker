@@ -27,3 +27,12 @@
   corrects the past too, which is what a correction should do.
 - **A food in use cannot be deleted** (409). The foreign keys are deferrable, as in ADR 0004.
 - **Saved meals are copied** into the diary when used.
+
+## Basic foods (added 2026-12-03)
+
+- **155 unpackaged foods ship as a migration**, because Open Food Facts is weak there. They come from USDA
+  FoodData Central (SR Legacy, April 2018, public domain); each row names its entry in a comment.
+- **Carbohydrates are stored without fibre**, as on European labels and in Open Food Facts. The USDA counts
+  fibre as carbohydrate. Calories are theirs, unchanged.
+- **Raw and cooked versions are separate foods.** 100 g of dry rice becomes about 280 g when cooked, so
+  mixing them up is the most common logging mistake.

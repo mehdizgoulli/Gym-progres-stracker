@@ -1,4 +1,5 @@
 import {
+  foodInputSchema,
   foodLogDaySchema,
   foodLogEntrySchema,
   foodSchema,
@@ -39,7 +40,8 @@ describe('Foods, diary and saved meals (integration)', () => {
 
   beforeEach(async () => {
     await resetState(app);
-    await prisma.food.deleteMany();
+    // The built-in basic foods stay, as in every real database.
+    await prisma.food.deleteMany({ where: { source: 'OPEN_FOOD_FACTS' } });
     offFetch.mockReset().mockRejectedValue(new Error('Unexpected request'));
     vi.stubGlobal('fetch', offFetch);
     const { session } = await registerUser(app);
@@ -106,12 +108,36 @@ describe('Foods, diary and saved meals (integration)', () => {
     it('finds foods by words of name and brand, in any order', async () => {
       await alice
         .post('/foods')
-        .send({ ...foodBody('Greek yogurt 10%'), brand: 'Delice' })
+        .send({ ...foodBody('Qweek yogurt 10%'), brand: 'Delice' })
         .expect(201);
-      await createFood(alice, 'Yogurt drink');
-      expect(await names(alice, 'delice YOGURT')).toEqual(['Greek yogurt 10%']);
-      expect(await names(alice, 'yogurt')).toEqual(['Greek yogurt 10%', 'Yogurt drink']);
-      expect(await names(alice, '%')).toEqual(['Greek yogurt 10%']);
+      await createFood(alice, 'Qwark yogurt');
+      expect(await names(alice, 'delice YOGURT')).toEqual(['Qweek yogurt 10%']);
+      expect(await names(alice, 'yogurt qw')).toEqual(['Qwark yogurt', 'Qweek yogurt 10%']);
+      expect(await names(alice, 'qw %')).toEqual(['Qweek yogurt 10%']);
+    });
+
+    it('starts with read-only basic foods that can be logged', async () => {
+      const [rice] = await search(alice, { search: 'rice white cooked' });
+      expect(rice).toMatchObject({ source: 'USDA', per100g: { kcal: 130, proteinG: 2.69 } });
+      const id = rice?.id ?? '';
+      await alice.put(`/foods/${id}`).send(foodBody('Hacked')).expect(404);
+      await alice.delete(`/foods/${id}`).expect(404);
+      await logFood(alice, [{ foodId: id, grams: 200 }]);
+      expect((await getDay(alice)).totals.kcal).toBe(260);
+    });
+
+    it('only contains basic foods that the app would accept, with every value', async () => {
+      const basics = await prisma.food.findMany({ where: { source: 'USDA' } });
+      expect(basics.length).toBeGreaterThan(100);
+      for (const { name, brand, kcal, proteinG, carbsG, fatG } of basics) {
+        const per100g = {
+          kcal: kcal.toNumber(),
+          proteinG: proteinG?.toNumber(),
+          carbsG: carbsG?.toNumber(),
+          fatG: fatG?.toNumber(),
+        };
+        expect(foodInputSchema.parse({ name, brand, per100g })).toEqual({ name, brand, per100g });
+      }
     });
 
     it('corrects a food, also for days already logged', async () => {
@@ -197,7 +223,7 @@ describe('Foods, diary and saved meals (integration)', () => {
       const { id } = foodSchema.parse(res.body);
       await alice.put(`/foods/${id}`).send(foodBody('Hacked')).expect(404);
       await alice.delete(`/foods/${id}`).expect(404);
-      expect(await names(alice)).toEqual(['Nutella']);
+      expect(await names(alice, 'nutella')).toEqual(['Nutella']);
     });
 
     it('explains unusable products and outages without leaking details', async () => {
@@ -396,6 +422,6 @@ describe('Foods, diary and saved meals (integration)', () => {
     await prisma.user.delete({ where: { id: aliceId } });
     expect(await prisma.foodLog.count()).toBe(0);
     expect(await prisma.mealTemplateItem.count()).toBe(0);
-    expect(await names(bob)).toEqual(['Nutella']);
+    expect(await names(bob, 'nutella')).toEqual(['Nutella']);
   });
 });

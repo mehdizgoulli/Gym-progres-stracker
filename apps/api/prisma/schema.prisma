@@ -350,6 +350,8 @@ model NutritionGoal {
 enum FoodSource {
   CUSTOM
   OPEN_FOOD_FACTS
+  /// Built-in basic foods, maintained through migrations.
+  USDA
 }
 
 enum MealType {
@@ -359,8 +361,8 @@ enum MealType {
   SNACK
 }
 
-/// Values are per 100 g; a null macro is unknown, not zero. Products from Open Food Facts have no
-/// creator and are shared by everyone; custom foods are private to theirs.
+/// Values are per 100 g; a null macro is unknown, not zero. Basic foods and products from Open
+/// Food Facts have no creator and are shared by everyone; custom foods are private to theirs.
 model Food {
   id          String     @id @default(uuid(7)) @db.Uuid
   source      FoodSource
