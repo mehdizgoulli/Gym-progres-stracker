@@ -8,19 +8,19 @@ import { personalRecordSchema } from './workout-session.js';
 /** Two years, leap day included. Keeps one request from aggregating a whole lifetime. */
 export const PROGRESS_MAX_RANGE_DAYS = 731;
 
-const dateRange = { from: z.iso.date(), to: z.iso.date() };
-const isValidRange = ({ from, to }: { from: string; to: string }) =>
+export const dateRangeFields = { from: z.iso.date(), to: z.iso.date() };
+export const isValidRange = ({ from, to }: { from: string; to: string }): boolean =>
   from <= to && daysBetween(from, to) <= PROGRESS_MAX_RANGE_DAYS;
-const rangeError = {
+export const rangeError = {
   error: `The range must be in order and span at most ${PROGRESS_MAX_RANGE_DAYS} days`,
   path: ['to'],
 };
 
-export const progressRangeSchema = z.object(dateRange).refine(isValidRange, rangeError);
+export const progressRangeSchema = z.object(dateRangeFields).refine(isValidRange, rangeError);
 export type ProgressRange = z.infer<typeof progressRangeSchema>;
 
 export const strengthTrendQuerySchema = z
-  .object({ ...dateRange, exerciseId: z.uuid() })
+  .object({ ...dateRangeFields, exerciseId: z.uuid() })
   .refine(isValidRange, rangeError);
 export type StrengthTrendQuery = z.infer<typeof strengthTrendQuerySchema>;
 
