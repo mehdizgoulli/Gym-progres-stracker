@@ -12,5 +12,6 @@ import { WorkoutSessionsService } from './workout-sessions.service.js';
   imports: [ExercisesModule, WorkoutTemplatesModule, UsersModule],
   controllers: [WorkoutSessionsController],
   providers: [WorkoutSessionsService, WorkoutSessionsRepository],
+  exports: [WorkoutSessionsService],
 })
 export class WorkoutSessionsModule {}
