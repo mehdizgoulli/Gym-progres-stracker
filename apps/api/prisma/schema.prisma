@@ -53,6 +53,7 @@ model User {
   templates     WorkoutTemplate[]
   sessions      WorkoutSession[]
   records       PersonalRecord[]
+  bodyMetrics   BodyMetric[]
 
   @@map("users")
 }
@@ -266,4 +267,35 @@ model PersonalRecord {
   @@index([sessionId])
   @@index([setLogId])
   @@map("personal_records")
+}
+
+enum BodyMetricType {
+  BODY_WEIGHT
+  WAIST
+  CHEST
+  HIPS
+  SHOULDERS
+  NECK
+  UPPER_ARM
+  FOREARM
+  THIGH
+  CALF
+}
+
+model BodyMetric {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  type      BodyMetricType
+  /// Calendar date in the user's timezone.
+  date      DateTime       @db.Date
+  /// Kilograms for BODY_WEIGHT, centimetres for everything else.
+  value     Decimal        @db.Decimal(5, 2)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Also serves every query: they all filter by user and type and order by date.
+  @@unique([userId, type, date])
+  @@map("body_metrics")
 }

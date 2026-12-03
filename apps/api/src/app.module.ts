@@ -8,6 +8,7 @@ import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js
 import { AppConfig } from './config/app-config.js';
 import { ConfigModule } from './config/config.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { BodyMetricsModule } from './modules/body-metrics/body-metrics.module.js';
 import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
@@ -35,6 +36,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     WorkoutTemplatesModule,
     WorkoutSessionsModule,
     ProgressModule,
+    BodyMetricsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

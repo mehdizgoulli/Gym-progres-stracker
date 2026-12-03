@@ -1,5 +1,5 @@
 import { saveWorkoutSessionSchema } from '@gym/shared';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotFoundError, ValidationError } from '../../common/errors/domain-errors.js';
 import type { ExercisesService } from '../exercises/exercises.service.js';
@@ -30,31 +30,27 @@ describe('WorkoutSessionsService', () => {
   };
   const areAllVisible = vi.fn();
   const getTemplate = vi.fn();
-  const getProfile = vi.fn();
+  const assertNotInFuture = vi.fn();
   const service = new WorkoutSessionsService(
     repo as unknown as WorkoutSessionsRepository,
     { areAllVisible } as unknown as ExercisesService,
     { get: getTemplate } as unknown as WorkoutTemplatesService,
-    { getProfile } as unknown as UsersService,
+    { assertNotInFuture } as unknown as UsersService,
   );
 
   beforeEach(() => {
     vi.resetAllMocks();
-    vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z') });
     areAllVisible.mockResolvedValue(true);
-    getProfile.mockResolvedValue({ timezone: 'UTC' });
     repo.create.mockResolvedValue({ id: 's' });
     repo.replace.mockResolvedValue({ id: 's' });
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('rejects future dates and invisible exercises, on create and replace', async () => {
-    const future = input({ date: '2026-12-03' });
-    await expect(service.create('u', future)).rejects.toThrow(ValidationError);
-    await expect(service.replace('u', 's', future)).rejects.toThrow(ValidationError);
+    assertNotInFuture.mockRejectedValue(new ValidationError([]));
+    await expect(service.create('u', input())).rejects.toThrow(ValidationError);
+    await expect(service.replace('u', 's', input())).rejects.toThrow(ValidationError);
+    expect(assertNotInFuture).toHaveBeenCalledWith('u', '2026-12-02');
+    assertNotInFuture.mockResolvedValue(undefined);
     areAllVisible.mockResolvedValue(false);
     await expect(service.create('u', input())).rejects.toThrow(ValidationError);
     await expect(service.replace('u', 's', input())).rejects.toThrow(ValidationError);
