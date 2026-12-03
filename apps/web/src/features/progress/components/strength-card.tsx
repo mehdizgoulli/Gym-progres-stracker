@@ -2,23 +2,22 @@ import type { Exercise, ProgressRange } from '@gym/shared';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
+import { ChartCard, EmptyPlot } from '@/components/charts/chart-card';
 import { QueryError } from '@/components/query-error';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
 import { formatDate } from '@/lib/format-date';
-import { formatWeight } from '@/lib/weight';
+import { displayWeight, formatWeight, weightUnit } from '@/lib/weight';
 
 import { useStrengthTrend } from '../hooks';
 import { summarizeStrength } from '../summaries';
 
-import { ChartCard, EmptyPlot } from './chart-card';
-
 // Recharts is large, so it is loaded after the page.
-const StrengthPlot = dynamic(() => import('./strength-plot').then((file) => file.StrengthPlot), {
-  ssr: false,
-  loading: () => <Skeleton className="h-64 w-full" />,
-});
+const TimePlot = dynamic(
+  () => import('@/components/charts/time-plot').then((file) => file.TimePlot),
+  { ssr: false, loading: () => <Skeleton className="h-64 w-full" /> },
+);
 
 interface StrengthCardProps {
   /** Most trained first; the first one is shown until the user picks another. */
@@ -66,7 +65,11 @@ export function StrengthCard({ exercises, range }: StrengthCardProps) {
       {trend.length === 0 ? (
         <EmptyPlot>No sets of {exercise.name} in this period. Try a longer one.</EmptyPlot>
       ) : (
-        <StrengthPlot trend={trend} range={range} units={units} />
+        <TimePlot
+          range={range}
+          unit={weightUnit(units)}
+          points={trend.map(({ date, e1rmKg }) => ({ date, value: displayWeight(e1rmKg, units) }))}
+        />
       )}
     </ChartCard>
   );

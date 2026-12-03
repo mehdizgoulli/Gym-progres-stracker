@@ -14,9 +14,11 @@ export function useTrainedExercises() {
 
 export function useStrengthTrend(query: StrengthTrendQuery) {
   return useQuery({
-    queryKey: [...PROGRESS_QUERY_KEY, 'strength', query],
+    queryKey: [...PROGRESS_QUERY_KEY, 'strength', query] as const,
     queryFn: ({ signal }) => fetchStrengthTrend(query, signal),
-    placeholderData: keepPreviousData,
+    // Another period may keep the old chart while loading, another exercise must not.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2].exerciseId === query.exerciseId ? previous : undefined,
   });
 }
 

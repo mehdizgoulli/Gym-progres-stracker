@@ -4,14 +4,14 @@ import { todayInTimezone } from '@gym/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { PeriodSelect } from '@/components/charts/period-select';
 import { QueryError } from '@/components/query-error';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
+import { DEFAULT_PERIOD_WEEKS, rangeOfWeeks } from '@/lib/period';
 
 import { useTrainedExercises } from '../hooks';
-import { DEFAULT_RANGE_WEEKS, RANGE_OPTIONS, rangeOfWeeks } from '../range';
 
 import { RecordTimeline } from './record-timeline';
 import { StrengthCard } from './strength-card';
@@ -19,7 +19,7 @@ import { VolumeCards } from './volume-card';
 
 export function Dashboard() {
   const { timezone } = useUserSettings();
-  const [weeks, setWeeks] = useState(DEFAULT_RANGE_WEEKS);
+  const [weeks, setWeeks] = useState<number>(DEFAULT_PERIOD_WEEKS);
   const exercises = useTrainedExercises();
 
   if (exercises.isPending) return <Skeleton className="h-96 w-full" />;
@@ -31,20 +31,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <Select
-        aria-label="Period"
-        className="w-44"
-        value={weeks}
-        onChange={(event) => {
-          setWeeks(Number(event.target.value));
-        }}
-      >
-        {RANGE_OPTIONS.map((option) => (
-          <option key={option.weeks} value={option.weeks}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
+      <PeriodSelect weeks={weeks} onChange={setWeeks} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <StrengthCard exercises={[first, ...others]} range={range} />
         <VolumeCards range={range} />

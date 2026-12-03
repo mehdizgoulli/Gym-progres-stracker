@@ -12,11 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/lib/**/*.ts', 'src/features/**/*.{ts,tsx}'],
-      exclude: [
-        'src/**/*.spec.{ts,tsx}',
-        'src/lib/auth/session.ts',
-        'src/features/progress/components/*-plot.tsx',
-      ],
+      exclude: ['src/**/*.spec.{ts,tsx}', 'src/lib/auth/session.ts', 'src/**/*-plot.tsx'],
       thresholds: { lines: 70, branches: 70, functions: 70, statements: 70 },
     },
   },
