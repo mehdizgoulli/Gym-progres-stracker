@@ -1,4 +1,5 @@
 import type { LoggedSet, UnitSystem } from '@gym/shared';
+import { X } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import type { Control, FieldErrors } from 'react-hook-form';
@@ -56,7 +57,7 @@ export function SetRow(props: SetRowProps) {
               <td className="py-1 pr-2">
                 <Button
                   type="button"
-                  variant={isWarmup ? 'secondary' : 'ghost'}
+                  variant={isWarmup ? 'default' : 'ghost'}
                   size="sm"
                   className="w-10 px-0"
                   tabIndex={-1}
@@ -134,14 +135,14 @@ export function SetRow(props: SetRowProps) {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="w-8 px-0"
+                  size="icon"
+                  className="w-8"
                   tabIndex={-1}
                   aria-label={`Remove ${label}`}
                   title="Remove set (Alt+Backspace)"
                   onClick={props.onRemove}
                 >
-                  <span aria-hidden="true">×</span>
+                  <X aria-hidden="true" />
                 </Button>
               </td>
             </tr>

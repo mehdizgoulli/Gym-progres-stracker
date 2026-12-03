@@ -14,12 +14,13 @@ import { MEAL_LABELS } from '../labels';
 import { EntryRow } from './entry-row';
 
 interface MealSectionProps {
+  date: string;
   mealType: MealType;
   entries: FoodLogEntry[];
   onAddFood: () => void;
 }
 
-export function MealSection({ mealType, entries, onAddFood }: MealSectionProps) {
+export function MealSection({ date, mealType, entries, onAddFood }: MealSectionProps) {
   const label = MEAL_LABELS[mealType];
   const [isSaving, setIsSaving] = useState(false);
   const { kcal } = sumNutrients(
@@ -27,9 +28,9 @@ export function MealSection({ mealType, entries, onAddFood }: MealSectionProps) 
   );
 
   return (
-    <section aria-label={label} className="space-y-2 rounded-md border bg-card p-4">
+    <section aria-label={label} className="surface space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 text-lg font-semibold tracking-tight">{label}</h2>
+        <h2 className="flex-1 heading-card">{label}</h2>
         {entries.length > 0 && (
           <span className="text-sm text-muted-foreground">{formatWhole(kcal)} kcal</span>
         )}
@@ -47,7 +48,7 @@ export function MealSection({ mealType, entries, onAddFood }: MealSectionProps) 
           <ul className="divide-y">
             {entries.map((entry) => (
               // A changed portion remounts the row, so its input shows what was saved.
-              <EntryRow key={`${entry.id}-${entry.grams}`} entry={entry} />
+              <EntryRow key={`${entry.id}-${entry.grams}`} date={date} entry={entry} />
             ))}
           </ul>
           {isSaving ? (
@@ -122,7 +123,7 @@ function SaveMealForm({ defaultName, entries, onClose }: SaveMealFormProps) {
       </FormField>
       <FormError message={save.isError ? errorMessage(save.error) : undefined} />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={save.isPending}>
+        <Button type="submit" size="sm" isPending={save.isPending}>
           Save meal
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>

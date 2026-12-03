@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { FormError, FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { sessionManager } from '@/lib/auth/session';
 import { applyApiError } from '@/lib/form-errors';
 
@@ -37,8 +38,7 @@ export function LoginForm() {
       </FormField>
       <FormField label="Password" error={errors.password?.message}>
         {(control) => (
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             {...control}
             {...form.register('password')}
@@ -46,7 +46,7 @@ export function LoginForm() {
         )}
       </FormField>
       <FormError message={errors.root?.message} />
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" isPending={isSubmitting}>
         Log in
       </Button>
     </form>

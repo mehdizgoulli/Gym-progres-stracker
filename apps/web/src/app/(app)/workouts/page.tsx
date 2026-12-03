@@ -9,26 +9,28 @@ export const metadata: Metadata = { title: 'Workouts' };
 
 export default function WorkoutsPage() {
   return (
-    <div className="max-w-2xl space-y-10">
+    <div className="space-y-8">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Workouts</h1>
+        <h1 className="heading-page">Workouts</h1>
         <Button asChild>
           <Link href="/workouts/sessions/new">Log a workout</Link>
         </Button>
       </div>
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">Templates</h2>
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/workouts/templates/new">New template</Link>
-          </Button>
-        </div>
-        <TemplateList />
-      </section>
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight">History</h2>
-        <SessionList />
-      </section>
+      <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
+        <section className="min-w-0 space-y-4 lg:order-last">
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <h2 className="heading-card">Templates</h2>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/workouts/templates/new">New template</Link>
+            </Button>
+          </div>
+          <TemplateList />
+        </section>
+        <section className="min-w-0 space-y-4">
+          <h2 className="heading-card flex min-h-11 items-center">History</h2>
+          <SessionList />
+        </section>
+      </div>
     </div>
   );
 }

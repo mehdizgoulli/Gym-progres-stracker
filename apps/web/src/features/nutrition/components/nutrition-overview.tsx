@@ -32,7 +32,7 @@ export function NutritionOverview() {
 
 function MissingNotice({ isMinor }: { isMinor: boolean }) {
   return (
-    <p className="rounded-md border border-dashed p-6 text-sm">
+    <p className="rounded-xl border-2 border-dashed p-6 text-sm">
       {isMinor
         ? 'Targets can only be calculated for adults: the formula is not valid below 18 years. Please ask a doctor or dietitian instead.'
         : 'Fill in the form to get your daily calories, protein, carbohydrates and fat. They follow your body weight from then on.'}

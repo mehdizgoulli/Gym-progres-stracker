@@ -28,7 +28,7 @@ export function SessionList({ friendId }: { friendId?: string }) {
 
   return (
     <div className="space-y-2">
-      <ul aria-label="Workout history" className="divide-y rounded-md border">
+      <ul aria-label="Workout history" className="divide-y overflow-hidden rounded-xl bg-card">
         {sessions.map((session) => (
           <li key={session.id}>
             <Link
@@ -37,11 +37,16 @@ export function SessionList({ friendId }: { friendId?: string }) {
             >
               <span className="min-w-0 flex-1 font-medium break-words">{session.name}</span>
               {session.recordCount > 0 && (
-                <span className="text-sm">🏆 {plural(session.recordCount, 'record')}</span>
+                <span className="rounded-full bg-lemon px-2.5 py-0.5 text-xs font-bold text-ink">
+                  {plural(session.recordCount, 'record')}
+                </span>
               )}
               <span className="w-full text-sm text-muted-foreground">
                 {formatDate(session.date)} · {plural(session.exerciseCount, 'exercise')} ·{' '}
-                {plural(session.setCount, 'set')} · {formatWeight(session.volumeKg, units, 0)}
+                {plural(session.setCount, 'set')} ·{' '}
+                <span className="whitespace-nowrap">
+                  {formatWeight(session.volumeKg, units, 0)}
+                </span>
               </span>
             </Link>
           </li>

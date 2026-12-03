@@ -40,7 +40,7 @@ export function DaySummary({ totals, targets, children }: DaySummaryProps) {
   const isIncomplete = (name: MacroName) => totals.incomplete.includes(name);
 
   return (
-    <section aria-label="Day total" className="space-y-4 rounded-md border bg-card p-4">
+    <section aria-label="Day total" className="surface tile-lemon space-y-4">
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Total name="Calories" unit="kcal" value={totals.kcal} target={targets?.calories} />
         {MACRO_NAMES.map((name) => (
@@ -75,7 +75,7 @@ interface TotalProps {
 function Total({ name, unit, value, target, isIncomplete = false }: TotalProps) {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <dt className="text-sm text-muted-foreground">{name}</dt>
+      <dt className="font-semibold">{name}</dt>
       <dd className="space-y-2">
         <span className="relative mx-auto flex size-24 items-center justify-center">
           {target !== undefined && (
@@ -83,7 +83,7 @@ function Total({ name, unit, value, target, isIncomplete = false }: TotalProps) 
               <ProgressRing share={target === 0 ? 1 : value / target} />
             </span>
           )}
-          <span className="text-lg font-semibold">
+          <span className="font-display text-2xl font-extrabold">
             {formatWhole(value)}
             {isIncomplete && '*'}
           </span>

@@ -1,4 +1,4 @@
-import type { FoodInput } from '@gym/shared';
+import type { FoodInput, FoodLogEntry } from '@gym/shared';
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -6,8 +6,10 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { retryUnlessClientError } from '@/lib/api/retry';
+import { errorMessage } from '@/lib/form-errors';
 
 import {
   addEntries,
@@ -97,8 +99,26 @@ export function useUpdateEntry() {
   return useMutation({ mutationFn: updateEntry, onSuccess: useInvalidate(diaryKeys.log) });
 }
 
-export function useDeleteEntry() {
-  return useMutation({ mutationFn: deleteEntry, onSuccess: useInvalidate(diaryKeys.log) });
+/** Takes no confirmation, because the message offers to put the food back. */
+export function useDeleteEntry(date: string) {
+  const invalidate = useInvalidate(diaryKeys.log);
+  return useMutation({
+    mutationFn: (entry: FoodLogEntry) => deleteEntry(entry.id),
+    onSuccess: (_result, { food, grams, mealType }) => {
+      const putBack = async () => {
+        try {
+          await addEntries({ date, mealType, items: [{ foodId: food.id, grams }] });
+          await invalidate();
+        } catch (error) {
+          toast.error(errorMessage(error));
+        }
+      };
+      toast.success(`${food.name} removed`, {
+        action: { label: 'Undo', onClick: () => void putBack() },
+      });
+      return invalidate();
+    },
+  });
 }
 
 export function useImportFood() {
@@ -114,13 +134,34 @@ export function useSaveFood(id: string | undefined) {
 }
 
 export function useSaveMeal() {
-  return useMutation({ mutationFn: saveMeal, onSuccess: useInvalidate(diaryKeys.meals) });
+  const invalidate = useInvalidate(diaryKeys.meals);
+  return useMutation({
+    mutationFn: saveMeal,
+    onSuccess: () => {
+      toast.success('Meal saved');
+      return invalidate();
+    },
+  });
 }
 
 export function useApplyMeal() {
-  return useMutation({ mutationFn: applyMeal, onSuccess: useInvalidate(diaryKeys.log) });
+  const invalidate = useInvalidate(diaryKeys.log);
+  return useMutation({
+    mutationFn: applyMeal,
+    onSuccess: () => {
+      toast.success('Meal added');
+      return invalidate();
+    },
+  });
 }
 
 export function useDeleteMeal() {
-  return useMutation({ mutationFn: deleteMeal, onSuccess: useInvalidate(diaryKeys.meals) });
+  const invalidate = useInvalidate(diaryKeys.meals);
+  return useMutation({
+    mutationFn: deleteMeal,
+    onSuccess: () => {
+      toast.success('Saved meal deleted');
+      return invalidate();
+    },
+  });
 }

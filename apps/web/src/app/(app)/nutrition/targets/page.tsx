@@ -15,7 +15,7 @@ export default function NutritionTargetsPage() {
         >
           Back to the diary
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Nutrition targets</h1>
+        <h1 className="heading-page">Nutrition targets</h1>
       </div>
       <NutritionOverview />
     </div>

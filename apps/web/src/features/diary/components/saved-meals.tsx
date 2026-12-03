@@ -5,6 +5,7 @@ import { FormError } from '@/components/form-field';
 import { QueryError } from '@/components/query-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { confirmAction } from '@/lib/confirm';
 import { errorMessage } from '@/lib/form-errors';
 
 import { formatWhole } from '../format';
@@ -15,6 +16,14 @@ export function SavedMeals({ date, mealType }: { date: string; mealType: MealTyp
   const query = useMeals();
   const apply = useApplyMeal();
   const remove = useDeleteMeal();
+  const askToDelete = async (id: string, name: string) => {
+    const isConfirmed = await confirmAction({
+      title: `Delete “${name}”?`,
+      description: 'What you logged with this meal stays in your diary.',
+      confirmLabel: 'Delete',
+    });
+    if (isConfirmed) remove.mutate(id);
+  };
   if (query.isPending) return <Skeleton className="h-24 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
 
@@ -61,9 +70,7 @@ export function SavedMeals({ date, mealType }: { date: string; mealType: MealTyp
                 size="sm"
                 aria-label={`Delete saved meal ${name}`}
                 disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm(`Delete the saved meal “${name}”?`)) remove.mutate(id);
-                }}
+                onClick={() => void askToDelete(id, name)}
               >
                 Delete
               </Button>

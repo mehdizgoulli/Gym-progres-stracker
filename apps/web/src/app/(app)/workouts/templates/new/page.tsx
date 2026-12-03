@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'New template' };
 export default function NewTemplatePage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">New template</h1>
+      <h1 className="heading-page">New template</h1>
       <TemplateEditor />
     </div>
   );

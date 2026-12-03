@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 
 interface ChartCardProps {
   title: string;
+  /** The colour of the tile. */
+  className?: string;
   /** Doubles as the text alternative of the plot. */
   summary: string;
   /** New data is loading; the old chart stays in place, dimmed. */
@@ -13,11 +15,19 @@ interface ChartCardProps {
   table: { columns: [string, string]; rows: [string, string][] };
 }
 
-export function ChartCard({ title, summary, isStale, control, children, table }: ChartCardProps) {
+export function ChartCard({
+  title,
+  className,
+  summary,
+  isStale,
+  control,
+  children,
+  table,
+}: ChartCardProps) {
   return (
-    <section aria-label={title} className="min-w-0 space-y-4 rounded-md border bg-card p-4">
+    <section aria-label={title} className={cn('surface min-w-0 space-y-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="heading-card">{title}</h2>
         {control}
       </div>
       <div
@@ -59,7 +69,7 @@ export function ChartCard({ title, summary, isStale, control, children, table }:
 
 export function EmptyPlot({ children }: { children: ReactNode }) {
   return (
-    <p className="flex h-64 items-center justify-center rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <p className="flex h-64 items-center justify-center rounded-xl border-2 border-dashed p-6 text-center text-sm text-muted-foreground">
       {children}
     </p>
   );

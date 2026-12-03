@@ -3,39 +3,29 @@ import type { ReactNode } from 'react';
 
 import { SessionGate } from '@/features/auth/components/session-gate';
 import { UserMenu } from '@/features/auth/components/user-menu';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 
-import { NAV_ITEMS } from './nav-items';
+import { MainNav } from './main-nav';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionGate allow="authenticated">
-      <div className="flex min-h-dvh flex-col">
-        <header className="border-b">
-          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-            <Link href="/" className="font-semibold tracking-tight">
-              Gym Tracker
-            </Link>
-            <nav
-              aria-label="Main"
-              className="order-last w-full overflow-x-auto sm:order-none sm:w-auto"
-            >
-              <ul className="flex gap-4 text-sm text-muted-foreground">
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="rounded-sm hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+      <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-6">
+        <header className="flex items-center gap-3 py-4 md:gap-6">
+          <Link
+            href="/"
+            className="rounded-sm font-display text-2xl font-extrabold tracking-tight whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            Gym Tracker
+          </Link>
+          <MainNav />
+          <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        {/* The space at the bottom keeps the end of the page above the tab bar of phones. */}
+        <main className="w-full flex-1 pt-4 pb-32 md:pb-12">{children}</main>
       </div>
     </SessionGate>
   );

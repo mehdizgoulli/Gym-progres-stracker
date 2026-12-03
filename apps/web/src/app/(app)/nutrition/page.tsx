@@ -10,7 +10,7 @@ export default function NutritionPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Nutrition</h1>
+        <h1 className="heading-page">Nutrition</h1>
         <Button variant="outline" asChild>
           <Link href="/nutrition/targets">My targets</Link>
         </Button>

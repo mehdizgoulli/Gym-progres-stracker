@@ -9,15 +9,15 @@ export function MuscleBreakdown({ totals, units }: { totals: MuscleTotal[]; unit
   const largest = Math.max(...totals.map((item) => item.volumeKg), 1);
 
   return (
-    <section aria-label="Volume by muscle" className="space-y-4 rounded-md border bg-card p-4">
-      <h2 className="text-lg font-semibold tracking-tight">Volume by muscle</h2>
+    <section aria-label="Volume by muscle" className="surface space-y-4">
+      <h2 className="heading-card">Volume by muscle</h2>
       <ol className="space-y-2 text-sm">
         {totals.map(({ muscleGroup, volumeKg }) => (
           <li key={muscleGroup} className="grid grid-cols-[6rem_1fr_6rem] items-center gap-3">
             <span>{MUSCLE_GROUP_LABELS[muscleGroup]}</span>
             <span aria-hidden="true" className="h-3">
               <span
-                className="block h-full rounded-r-sm bg-chart-1"
+                className="block h-full rounded-full bg-chart-1"
                 style={{ width: `${(volumeKg / largest) * 100}%` }}
               />
             </span>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Body' };
 export default function BodyPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Body</h1>
+      <h1 className="heading-page">Body</h1>
       <BodyOverview />
     </div>
   );

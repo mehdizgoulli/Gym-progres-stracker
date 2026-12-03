@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { retryUnlessClientError } from '@/lib/api/retry';
 
 import {
+  acceptRequest,
+  deleteRequest,
   fetchFriend,
   fetchFriendTargets,
   fetchFriends,
@@ -19,10 +22,12 @@ const friendKeys = {
   targets: (friendId: string, date: string) => ['friends', 'targets', friendId, date] as const,
 };
 
-export function useFriends() {
+/** With an interval, new requests show up while the page stays open. */
+export function useFriends(refetchInterval: number | false = false) {
   return useQuery({
     queryKey: friendKeys.overview,
     queryFn: ({ signal }) => fetchFriends(signal),
+    refetchInterval,
   });
 }
 
@@ -55,20 +60,39 @@ export function useUpdateSharing() {
   return useMutation({
     mutationFn: updateSharing,
     onSuccess: (settings) => {
+      toast.success('Sharing updated');
       queryClient.setQueryData(friendKeys.sharing, settings);
     },
   });
 }
 
 export function useSendFriendRequest() {
-  return useFriendAction(sendFriendRequest);
+  return useFriendAction(
+    sendFriendRequest,
+    'Sent. If they had asked you first, you are now friends.',
+  );
+}
+
+export function useAcceptRequest(displayName: string) {
+  return useFriendAction(acceptRequest, `You and ${displayName} are now friends`);
+}
+
+export function useDeclineRequest() {
+  return useFriendAction(deleteRequest, 'Request declined');
 }
 
 /** Any change of a relationship: accept, decline, unfriend, block… */
-export function useFriendAction<TVariables>(action: (variables: TVariables) => Promise<undefined>) {
+export function useFriendAction<TVariables>(
+  action: (variables: TVariables) => Promise<undefined>,
+  successMessage: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: action,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: friendKeys.overview }),
+    // Not in the component: it is gone once the lists are refreshed.
+    onSuccess: () => {
+      toast.success(successMessage);
+      return queryClient.invalidateQueries({ queryKey: friendKeys.overview });
+    },
   });
 }

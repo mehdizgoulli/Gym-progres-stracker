@@ -6,14 +6,17 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Toaster } from '@/components/ui/toaster';
 import { fetchNutritionGoal } from '@/features/nutrition/api';
 import { ApiError } from '@/lib/api/api-error';
+import { confirmAction } from '@/lib/confirm';
 
 import * as api from '../api';
 
 import { Diary } from './diary';
 
 vi.mock('../api');
+vi.mock('@/lib/confirm');
 vi.mock('@/features/nutrition/api');
 
 const food = (id: string, name: string, changes: Partial<Food['per100g']> = {}): Food => ({
@@ -51,6 +54,7 @@ function renderDiary() {
   render(
     <QueryClientProvider client={client}>
       <Diary />
+      <Toaster />
     </QueryClientProvider>,
   );
 }
@@ -180,6 +184,11 @@ describe('Diary', () => {
     renderDiary();
     await userEvent.click(await screen.findByRole('button', { name: 'Remove Tuna' }));
     expect(vi.mocked(api.deleteEntry).mock.calls[0]?.[0]).toBe('e2');
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(vi.mocked(api.addEntries).mock.lastCall?.[0]).toMatchObject({
+      mealType: 'BREAKFAST',
+      items: [{ foodId: TUNA_ID, grams: 150 }],
+    });
   });
 
   it('saves a meal, and adds and deletes saved ones', async () => {
@@ -211,7 +220,7 @@ describe('Diary', () => {
       id: 'm1',
       mealType: 'BREAKFAST',
     });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(confirmAction).mockResolvedValue(true);
     await userEvent.click(screen.getByRole('button', { name: 'Delete saved meal Usual' }));
     expect(vi.mocked(api.deleteMeal).mock.calls[0]?.[0]).toBe('m1');
   });

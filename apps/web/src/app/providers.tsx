@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { ConfirmHost } from '@/components/confirm-host';
+import { Toaster } from '@/components/ui/toaster';
 import { useSession } from '@/lib/auth/use-session';
 
 const STALE_TIME_MS = 30_000;
@@ -26,5 +28,11 @@ export function Providers({ children }: { children: ReactNode }) {
     };
   }, [userId, queryClient]);
 
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <ConfirmHost />
+      <Toaster />
+    </QueryClientProvider>
+  );
 }

@@ -7,6 +7,7 @@ import { FormError } from '@/components/form-field';
 import { QueryError } from '@/components/query-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { confirmAction } from '@/lib/confirm';
 import { errorMessage } from '@/lib/form-errors';
 
 import { useDeleteTemplate, useTemplates } from '../hooks';
@@ -27,7 +28,7 @@ export function TemplateList() {
 
   return (
     <div className="space-y-2">
-      <ul aria-label="Templates" className="divide-y rounded-md border">
+      <ul aria-label="Templates" className="divide-y overflow-hidden rounded-xl bg-card">
         {templates.map((template) => (
           <TemplateItem key={template.id} template={template} />
         ))}
@@ -49,6 +50,14 @@ export function TemplateList() {
 function TemplateItem({ template }: { template: WorkoutTemplateSummary }) {
   const remove = useDeleteTemplate();
   const { id, name, exerciseCount } = template;
+  const askToDelete = async () => {
+    const isConfirmed = await confirmAction({
+      title: `Delete “${name}”?`,
+      description: 'Workouts you logged with this template stay.',
+      confirmLabel: 'Delete',
+    });
+    if (isConfirmed) remove.mutate(id);
+  };
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
@@ -71,9 +80,7 @@ function TemplateItem({ template }: { template: WorkoutTemplateSummary }) {
         size="sm"
         aria-label={`Delete ${name}`}
         disabled={remove.isPending}
-        onClick={() => {
-          if (window.confirm(`Delete the template “${name}”?`)) remove.mutate(id);
-        }}
+        onClick={() => void askToDelete()}
       >
         Delete
       </Button>

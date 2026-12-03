@@ -46,7 +46,7 @@ export function FriendProfile({ friendId }: { friendId: string }) {
         >
           Back to friends
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{displayName}</h1>
+        <h1 className="heading-page break-words">{displayName}</h1>
       </div>
       {current === undefined ? (
         <p className="text-sm text-muted-foreground">{displayName} shares nothing with you yet.</p>
@@ -80,7 +80,7 @@ function SharedData({ category, friendId }: { category: SharingCategory; friendI
         <div className="space-y-10">
           <Dashboard friendId={friendId} />
           <section className="max-w-2xl space-y-4">
-            <h2 className="text-lg font-semibold tracking-tight">Workouts</h2>
+            <h2 className="heading-card">Workouts</h2>
             <SessionList friendId={friendId} />
           </section>
         </div>

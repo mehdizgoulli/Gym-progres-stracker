@@ -1,7 +1,10 @@
-import type { BodyMetricTrendQuery, BodyMetricType } from '@gym/shared';
+import type { BodyMetric, BodyMetricTrendQuery, BodyMetricType } from '@gym/shared';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { NUTRITION_QUERY_KEY } from '@/lib/api/query-keys';
+import { errorMessage } from '@/lib/form-errors';
+import { formatDate } from '@/lib/format-date';
 
 import {
   deleteMetric,
@@ -60,6 +63,24 @@ export function useSaveMetrics() {
   return useMutation({ mutationFn: saveBodyMetrics, onSuccess: useInvalidateMetrics() });
 }
 
+/** Takes no confirmation, because the message offers to put the value back. */
 export function useDeleteMetric() {
-  return useMutation({ mutationFn: deleteMetric, onSuccess: useInvalidateMetrics() });
+  const invalidate = useInvalidateMetrics();
+  return useMutation({
+    mutationFn: (metric: BodyMetric) => deleteMetric(metric.id),
+    onSuccess: (_result, { date, type, value }) => {
+      const putBack = async () => {
+        try {
+          await saveBodyMetrics({ date, metrics: [{ type, value }] });
+          await invalidate();
+        } catch (error) {
+          toast.error(errorMessage(error));
+        }
+      };
+      toast.success(`Value of ${formatDate(date)} deleted`, {
+        action: { label: 'Undo', onClick: () => void putBack() },
+      });
+      return invalidate();
+    },
+  });
 }

@@ -36,6 +36,7 @@ export function TrendCard({ type, range, friendId }: TrendCardProps) {
   return (
     <ChartCard
       title={BODY_METRIC_LABELS[type]}
+      className="tile-leaf"
       summary={summarizeTrend(type, trend, units)}
       isStale={query.isPlaceholderData}
       control={null}

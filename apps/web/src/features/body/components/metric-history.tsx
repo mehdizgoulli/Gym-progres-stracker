@@ -13,10 +13,8 @@ import { BODY_METRIC_LABELS, metricFormat } from '../metrics';
 
 export function MetricHistory({ type }: { type: BodyMetricType }) {
   return (
-    <section aria-label="Logged values" className="space-y-4 rounded-md border bg-card p-4">
-      <h2 className="text-lg font-semibold tracking-tight">
-        {BODY_METRIC_LABELS[type]}: logged values
-      </h2>
+    <section aria-label="Logged values" className="surface space-y-4">
+      <h2 className="heading-card">{BODY_METRIC_LABELS[type]}: logged values</h2>
       <MetricItems type={type} />
     </section>
   );
@@ -49,8 +47,7 @@ function MetricItems({ type }: { type: BodyMetricType }) {
               aria-label={`Delete ${format(metric.value)} of ${formatDate(metric.date)}`}
               disabled={remove.isPending}
               onClick={() => {
-                const what = `${format(metric.value)} of ${formatDate(metric.date)}`;
-                if (window.confirm(`Delete ${what}?`)) remove.mutate(metric.id);
+                remove.mutate(metric);
               }}
             >
               Delete

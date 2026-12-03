@@ -77,7 +77,7 @@ export function CreateExerciseForm(props: CreateExerciseFormProps) {
       </FormField>
       <FormError message={errors.root?.message} />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={isSubmitting}>
+        <Button type="submit" size="sm" isPending={isSubmitting}>
           Create and add
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={props.onCancel}>

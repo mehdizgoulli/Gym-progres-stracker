@@ -13,18 +13,20 @@ export function TargetsCard({ goal, units }: { goal: NutritionGoal; units: UnitS
   ];
 
   return (
-    <section aria-label="Daily targets" className="space-y-6 rounded-md border bg-card p-4">
+    <section aria-label="Daily targets" className="surface tile-lemon space-y-6">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight">Daily targets</h2>
+        <h2 className="heading-card">Daily targets</h2>
         <p className="text-sm text-muted-foreground">Since {formatDate(goal.validFrom)}</p>
       </div>
-      <p className="text-5xl font-semibold tracking-tight">{formatKcal(goal.calories)}</p>
+      <p className="font-display text-6xl leading-none font-extrabold tracking-tight">
+        {formatKcal(goal.calories)}
+      </p>
       <dl className="grid grid-cols-3 gap-4">
         {macros.map(({ name, grams, kcalPerGram }) => (
           <div key={name} className="min-w-0">
             <dt className="text-sm break-words text-muted-foreground">{name}</dt>
             <dd>
-              <span className="text-2xl font-semibold">{grams} g</span>
+              <span className="font-display text-2xl font-bold">{grams} g</span>
               <span className="block text-sm text-muted-foreground">
                 {Math.round(((grams * kcalPerGram) / goal.calories) * 100)}% of calories
               </span>

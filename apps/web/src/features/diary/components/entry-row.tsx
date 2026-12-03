@@ -1,5 +1,6 @@
 import { nutrientsForPortion, portionGramsSchema } from '@gym/shared';
 import type { FoodLogEntry } from '@gym/shared';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 
 import { FormError } from '@/components/form-field';
@@ -12,11 +13,11 @@ import { describeNutrients, foodLabel } from '../format';
 import { useDeleteEntry, useUpdateEntry } from '../hooks';
 
 /** The portion is saved when the field is left or Enter is pressed. */
-export function EntryRow({ entry }: { entry: FoodLogEntry }) {
+export function EntryRow({ date, entry }: { date: string; entry: FoodLogEntry }) {
   const { id, food, grams } = entry;
   const label = foodLabel(food);
   const update = useUpdateEntry();
-  const remove = useDeleteEntry();
+  const remove = useDeleteEntry(date);
   const [typedGrams, setTypedGrams] = useState<number | null>(grams);
   const [invalid, setInvalid] = useState<string>();
   const failure = update.error ?? remove.error;
@@ -54,15 +55,14 @@ export function EntryRow({ entry }: { entry: FoodLogEntry }) {
         </span>
         <Button
           variant="ghost"
-          size="sm"
-          className="w-8 px-0"
+          size="icon"
           aria-label={`Remove ${label}`}
           disabled={remove.isPending}
           onClick={() => {
-            remove.mutate(id);
+            remove.mutate(entry);
           }}
         >
-          <span aria-hidden="true">×</span>
+          <X aria-hidden="true" />
         </Button>
       </div>
       <FormError message={invalid ?? (failure ? errorMessage(failure) : undefined)} />

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/lib/api/api-error';
+import { confirmAction } from '@/lib/confirm';
 
 import { deleteSession, fetchSession, fetchSessions } from '../api';
 
@@ -17,6 +18,7 @@ const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/features/exercises', () => ({ ExercisePicker: () => null }));
 vi.mock('../api');
+vi.mock('@/lib/confirm');
 
 const session: WorkoutSession = {
   id: 's1',
@@ -70,7 +72,7 @@ describe('ViewSession', () => {
   });
 
   it('deletes after confirmation and returns to the list', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false).mockResolvedValue(true);
     renderWithQueries(<ViewSession id="s1" />);
     const remove = await screen.findByRole('button', { name: 'Delete' });
     await userEvent.click(remove);
@@ -80,7 +82,7 @@ describe('ViewSession', () => {
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith('/workouts');
     });
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirmAction).toHaveBeenCalledTimes(2);
   });
 
   it('says so when the workout does not exist', async () => {
@@ -112,6 +114,7 @@ it('SessionList summarizes each workout', async () => {
     nextCursor: null,
   });
   renderWithQueries(<SessionList />);
-  await screen.findByText('Sun, Nov 8, 2026 · 1 exercise · 12 sets · 12,346 kg');
-  expect(screen.getByText('🏆 2 records')).toBeDefined();
+  const item = await screen.findByRole('listitem');
+  expect(item.textContent).toContain('Sun, Nov 8, 2026 · 1 exercise · 12 sets · 12,346 kg');
+  expect(screen.getByText('2 records')).toBeDefined();
 });

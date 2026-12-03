@@ -3,6 +3,7 @@ import type { BodyMetric } from '@gym/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { FormError, FormField } from '@/components/form-field';
 import { NumberInput } from '@/components/number-input';
@@ -23,7 +24,6 @@ export function BodyEntryForm() {
   const today = todayInTimezone(timezone, new Date());
   const latest = useLatestMetrics();
   const save = useSaveMetrics();
-  const [savedDate, setSavedDate] = useState<string>();
   // Number inputs keep their own text, so clearing them after a save takes new ones.
   const [saveCount, setSaveCount] = useState(0);
   const form = useForm({
@@ -33,12 +33,11 @@ export function BodyEntryForm() {
   const { errors, isSubmitting } = form.formState;
 
   const submit = form.handleSubmit(async (fields) => {
-    setSavedDate(undefined);
     try {
       await save.mutateAsync(toBodyInput(fields));
       form.reset({ date: today, values: emptyMetricFields() });
       setSaveCount((count) => count + 1);
-      setSavedDate(fields.date);
+      toast.success(`Saved for ${formatDate(fields.date)}`);
     } catch (error) {
       applyApiError(error, ['date'], form.setError);
     }
@@ -81,10 +80,10 @@ export function BodyEntryForm() {
       method="post"
       noValidate
       aria-label="Log measurements"
-      className="space-y-4 rounded-md border bg-card p-4"
+      className="surface space-y-4"
       onSubmit={(event) => void submit(event)}
     >
-      <h2 className="text-lg font-semibold tracking-tight">Log measurements</h2>
+      <h2 className="heading-card">Log measurements</h2>
       <div className="grid grid-cols-2 gap-4">
         <FormField label="Date" error={errors.date?.message}>
           {(control) => <Input type="date" max={today} {...control} {...form.register('date')} />}
@@ -99,12 +98,7 @@ export function BodyEntryForm() {
         Fill in only what you measured. Saving a day again corrects it.
       </p>
       <FormError message={errors.values?.root?.message ?? errors.root?.message} />
-      {savedDate !== undefined && (
-        <p role="status" className="text-sm">
-          Saved for {formatDate(savedDate)}
-        </p>
-      )}
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" isPending={isSubmitting}>
         Save
       </Button>
     </form>

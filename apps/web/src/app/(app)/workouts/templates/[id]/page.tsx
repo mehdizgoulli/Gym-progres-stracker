@@ -8,7 +8,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ i
   const { id } = await params;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Edit template</h1>
+      <h1 className="heading-page">Edit template</h1>
       <EditTemplate id={id} />
     </div>
   );

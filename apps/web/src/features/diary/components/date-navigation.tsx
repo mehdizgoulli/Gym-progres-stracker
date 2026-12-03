@@ -1,4 +1,5 @@
 import { addDays } from '@gym/shared';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,12 +21,12 @@ export function DateNavigation({ date, today, onChange }: DateNavigationProps) {
           onChange(addDays(date, -1));
         }}
       >
-        <span aria-hidden="true">‹</span>
+        <ChevronLeft aria-hidden="true" />
       </Button>
       <Input
         type="date"
         aria-label="Day"
-        className="w-40"
+        className="w-44 bg-card"
         max={today}
         value={date}
         onChange={(event) => {
@@ -42,7 +43,7 @@ export function DateNavigation({ date, today, onChange }: DateNavigationProps) {
           onChange(addDays(date, 1));
         }}
       >
-        <span aria-hidden="true">›</span>
+        <ChevronRight aria-hidden="true" />
       </Button>
       {date !== today && (
         <Button

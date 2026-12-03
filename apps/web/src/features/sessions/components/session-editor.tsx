@@ -81,7 +81,7 @@ export function SessionEditor({ initialFields, templateId, sessionId }: SessionE
           </FormField>
         </div>
         {fields.length === 0 ? (
-          <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border-2 border-dashed p-6 text-center text-sm text-muted-foreground">
             Add exercises from the list.
           </p>
         ) : (
@@ -124,7 +124,7 @@ export function SessionEditor({ initialFields, templateId, sessionId }: SessionE
           }
         />
         <div className="flex gap-2">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" isPending={isSubmitting}>
             Save workout
           </Button>
           <Button variant="ghost" asChild>

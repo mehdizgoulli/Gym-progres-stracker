@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { FormError, FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { sessionManager } from '@/lib/auth/session';
 import { applyApiError } from '@/lib/form-errors';
 
@@ -51,16 +52,11 @@ export function RegisterForm() {
         hint={`At least ${PASSWORD_MIN_LENGTH} characters. A few random words work well.`}
       >
         {(control) => (
-          <Input
-            type="password"
-            autoComplete="new-password"
-            {...control}
-            {...form.register('password')}
-          />
+          <PasswordInput autoComplete="new-password" {...control} {...form.register('password')} />
         )}
       </FormField>
       <FormError message={errors.root?.message} />
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" isPending={isSubmitting}>
         Create account
       </Button>
     </form>
