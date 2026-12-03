@@ -101,6 +101,14 @@ refresh token revokes the session family.
 
 **Done when:** a user creates a "Push day" template with ordered exercises and targets.
 
+**Retro (2026-12-02):**
+
+- Delivered: everything listed above, in two PRs (API, then web). Design choices in ADR 0004.
+- Added beyond the plan: `loadType` on exercises, which Sprint 3 needs for e1RM and volume.
+- Learned: a plain foreign key from template rows to exercises made deleting a user fail. The test for
+  that cascade caught it; tables added later that reference `exercises` need the same deferred check.
+- Not built: a screen to rename or delete custom exercises. The API supports it.
+
 ---
 
 ## Sprint 3 — Session logging & PR detection
