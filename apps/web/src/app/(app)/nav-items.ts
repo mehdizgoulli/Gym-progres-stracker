@@ -1,4 +1,4 @@
-import { Apple, Dumbbell, LayoutGrid, Ruler, Users } from 'lucide-react';
+import { Apple, Dumbbell, House, Ruler, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavItem {
@@ -8,7 +8,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/', label: 'Dashboard', icon: LayoutGrid },
+  { href: '/', label: 'Home', icon: House },
   { href: '/workouts', label: 'Workouts', icon: Dumbbell },
   { href: '/body', label: 'Body', icon: Ruler },
   { href: '/nutrition', label: 'Nutrition', icon: Apple },

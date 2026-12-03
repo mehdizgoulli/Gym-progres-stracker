@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-import { PROGRESS_QUERY_KEY } from '@/lib/api/query-keys';
+import { HOME_QUERY_KEY, PROGRESS_QUERY_KEY } from '@/lib/api/query-keys';
 import { retryUnlessClientError } from '@/lib/api/retry';
 
 import {
@@ -63,6 +63,7 @@ export function useSaveSession(id: string | undefined) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sessionKeys.all }),
         queryClient.invalidateQueries({ queryKey: PROGRESS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEY }),
       ]);
       queryClient.setQueryData(sessionKeys.detail(session.id), session);
     },
@@ -79,6 +80,7 @@ export function useDeleteSession() {
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: sessionKeys.all, refetchType: 'none' }),
         queryClient.invalidateQueries({ queryKey: PROGRESS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEY }),
       ]);
     },
   });

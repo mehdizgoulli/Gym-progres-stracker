@@ -1,6 +1,12 @@
-import { pageSchema, workoutTemplateSchema, workoutTemplateSummarySchema } from '@gym/shared';
+import {
+  nextWorkoutSchema,
+  pageSchema,
+  workoutTemplateSchema,
+  workoutTemplateSummarySchema,
+} from '@gym/shared';
 import type {
   CreateWorkoutTemplateInput,
+  NextWorkout,
   Page,
   WorkoutTemplate,
   WorkoutTemplateSummary,
@@ -23,6 +29,10 @@ export function fetchTemplates(
     schema: templatePageSchema,
     signal,
   });
+}
+
+export function fetchNextWorkout(signal: AbortSignal): Promise<NextWorkout> {
+  return apiClient.request(`${PATH}/next`, { schema: nextWorkoutSchema, signal });
 }
 
 export function fetchTemplate(id: string, signal: AbortSignal): Promise<WorkoutTemplate> {

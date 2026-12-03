@@ -1,12 +1,10 @@
 'use client';
 
 import { todayInTimezone } from '@gym/shared';
-import Link from 'next/link';
 import { useState } from 'react';
 
 import { PeriodSelect } from '@/components/charts/period-select';
 import { QueryError } from '@/components/query-error';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
 import { DEFAULT_PERIOD_WEEKS, rangeOfWeeks } from '@/lib/period';
@@ -48,11 +46,8 @@ function NothingYet() {
 
 function FirstSteps() {
   return (
-    <div className="space-y-4 rounded-xl border-2 border-dashed p-8 text-center">
-      <p>Your strength, volume and records appear here once you have logged a workout.</p>
-      <Button asChild>
-        <Link href="/workouts/sessions/new">Log a workout</Link>
-      </Button>
-    </div>
+    <p className="rounded-xl border-2 border-dashed p-8 text-center text-muted-foreground">
+      Your strength, volume and records appear here once you have logged a workout.
+    </p>
   );
 }

@@ -1,5 +1,6 @@
 import {
   friendNutritionTargetsSchema,
+  friendRankingSchema,
   friendSchema,
   friendsOverviewSchema,
   sharingSettingsSchema,
@@ -7,6 +8,7 @@ import {
 import type {
   Friend,
   FriendNutritionTargets,
+  FriendRanking,
   FriendsOverview,
   SendFriendRequestInput,
   SharingSettings,
@@ -23,6 +25,10 @@ const friendPath = (friendId: string) => `/friends/${encodeURIComponent(friendId
 
 export function fetchFriends(signal: AbortSignal): Promise<FriendsOverview> {
   return apiClient.request('/friends', { schema: friendsOverviewSchema, signal });
+}
+
+export function fetchRanking(signal: AbortSignal): Promise<FriendRanking> {
+  return apiClient.request('/friends/ranking', { schema: friendRankingSchema, signal });
 }
 
 export function fetchFriend(friendId: string, signal: AbortSignal): Promise<Friend> {

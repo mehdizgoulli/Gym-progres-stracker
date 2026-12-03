@@ -6,9 +6,11 @@ const segmenter = new Intl.Segmenter();
 
 /** The same name always gets the same colour. */
 function colorOf(name: string): string {
-  let sum = 0;
-  for (let index = 0; index < name.length; index += 1) sum += name.charCodeAt(index);
-  return COLORS[sum % COLORS.length] ?? COLORS[0];
+  let hash = 0;
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (hash * 31 + name.charCodeAt(index)) % 65_521;
+  }
+  return COLORS[hash % COLORS.length] ?? COLORS[0];
 }
 
 /** A whole character, also when it is an emoji or an accented letter. */

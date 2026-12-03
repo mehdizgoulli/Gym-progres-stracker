@@ -1,14 +1,9 @@
 import type { Metadata } from 'next';
 
-import { Dashboard } from '@/features/progress/components/dashboard';
+import { Home } from '@/features/home/components/home';
 
-export const metadata: Metadata = { title: 'Dashboard' };
+export const metadata: Metadata = { title: 'Home' };
 
-export default function DashboardPage() {
-  return (
-    <div className="space-y-6">
-      <h1 className="heading-page">Dashboard</h1>
-      <Dashboard />
-    </div>
-  );
+export default function HomePage() {
+  return <Home />;
 }
