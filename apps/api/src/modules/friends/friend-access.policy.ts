@@ -20,6 +20,11 @@ export class FriendAccessPolicy {
     return friend;
   }
 
+  /** For views about several friends at once: only those who share the category. */
+  listFriendsSharing(viewerId: string, category: SharingCategory): Promise<Friend[]> {
+    return this.friends.listFriendsSharing(viewerId, category);
+  }
+
   async assertCanView(viewerId: string, ownerId: string, category: SharingCategory): Promise<void> {
     const friend = await this.assertFriend(viewerId, ownerId);
     if (!friend.sharing[category]) throw new NotFoundError('Friend');

@@ -1,5 +1,7 @@
+import { addDays, startOfIsoWeek, todayInTimezone } from '@gym/shared';
 import type {
   Friend,
+  FriendRanking,
   FriendsOverview,
   SendFriendRequestInput,
   SharingSettings,
@@ -12,6 +14,8 @@ import {
   NotFoundError,
   ValidationError,
 } from '../../common/errors/domain-errors.js';
+import { UsersService } from '../users/users.service.js';
+import { WorkoutSessionsService } from '../workout-sessions/workout-sessions.service.js';
 
 import { FriendAccessPolicy } from './friend-access.policy.js';
 import { FriendsRepository } from './friends.repository.js';
@@ -21,6 +25,8 @@ export class FriendsService {
   constructor(
     private readonly friends: FriendsRepository,
     private readonly access: FriendAccessPolicy,
+    private readonly users: UsersService,
+    private readonly sessions: WorkoutSessionsService,
   ) {}
 
   getOverview(userId: string): Promise<FriendsOverview> {
@@ -29,6 +35,30 @@ export class FriendsService {
 
   getFriend(userId: string, friendId: string): Promise<Friend> {
     return this.access.assertFriend(userId, friendId);
+  }
+
+  /** The week is the viewer's. Friends who do not share their workouts are not in it. */
+  async getRanking(userId: string): Promise<FriendRanking> {
+    const [me, friends] = await Promise.all([
+      this.users.getProfile(userId),
+      this.access.listFriendsSharing(userId, 'workouts'),
+    ]);
+    const people = [{ userId, displayName: me.displayName }, ...friends];
+    const weekStart = startOfIsoWeek(todayInTimezone(me.timezone, new Date()));
+    const counts = await this.sessions.countByUser(
+      people.map((person) => person.userId),
+      { from: weekStart, to: addDays(weekStart, 6) },
+    );
+    const entries = people.map((person) => ({
+      userId: person.userId,
+      displayName: person.displayName,
+      workoutCount: counts.get(person.userId) ?? 0,
+      isMe: person.userId === userId,
+    }));
+    entries.sort(
+      (a, b) => b.workoutCount - a.workoutCount || a.displayName.localeCompare(b.displayName),
+    );
+    return { weekStart, entries };
   }
 
   async sendRequest(userId: string, { email }: SendFriendRequestInput): Promise<void> {

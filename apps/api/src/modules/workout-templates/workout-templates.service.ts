@@ -1,5 +1,7 @@
+import { pickNextTemplate } from '@gym/shared';
 import type {
   CreateWorkoutTemplateInput,
+  NextWorkout,
   Page,
   PaginationQuery,
   TemplateExerciseInput,
@@ -12,6 +14,7 @@ import { Injectable } from '@nestjs/common';
 import { NotFoundError, ValidationError } from '../../common/errors/domain-errors.js';
 import { toPage } from '../../common/pagination/page.js';
 import { ExercisesService } from '../exercises/exercises.service.js';
+import { UsersService } from '../users/users.service.js';
 
 import { WorkoutTemplatesRepository } from './workout-templates.repository.js';
 
@@ -20,10 +23,21 @@ export class WorkoutTemplatesService {
   constructor(
     private readonly templates: WorkoutTemplatesRepository,
     private readonly exercises: ExercisesService,
+    private readonly users: UsersService,
   ) {}
 
   async list(userId: string, query: PaginationQuery): Promise<Page<WorkoutTemplateSummary>> {
     return toPage(await this.templates.list(userId, query), query.limit);
+  }
+
+  async getNext(userId: string): Promise<NextWorkout> {
+    const [usages, today] = await Promise.all([
+      this.templates.listUsage(userId),
+      this.users.today(userId),
+    ]);
+    const usage = pickNextTemplate(usages, today);
+    const template = usage && (await this.templates.find(userId, usage.id));
+    return { next: template && { template, lastDoneOn: usage.lastDoneOn } };
   }
 
   async get(userId: string, id: string): Promise<WorkoutTemplate> {

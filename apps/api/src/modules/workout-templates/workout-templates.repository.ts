@@ -2,16 +2,21 @@ import type {
   CreateWorkoutTemplateInput,
   PaginationQuery,
   TemplateExerciseInput,
+  TemplateUsage,
   UpdateWorkoutTemplateInput,
   WorkoutTemplate,
   WorkoutTemplateSummary,
 } from '@gym/shared';
 import { Injectable } from '@nestjs/common';
 
+import { toIsoDate } from '../../common/dates/iso-date.js';
 import { pageArgs } from '../../common/pagination/page.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { exerciseSelect, toExercise } from '../exercises/exercise.mapper.js';
+
+/** Far more than anyone trains with; keeps the query bounded. */
+const USAGE_MAX = 200;
 
 const templateSelect = {
   id: true,
@@ -37,6 +42,23 @@ export class WorkoutTemplatesRepository {
       ...pageArgs(query),
     });
     return rows.map(({ id, name, _count }) => ({ id, name, exerciseCount: _count.exercises }));
+  }
+
+  /** When each template was last used, oldest template first. */
+  async listUsage(userId: string): Promise<TemplateUsage[]> {
+    const rows = await this.prisma.workoutTemplate.findMany({
+      where: { userId },
+      orderBy: { id: 'asc' },
+      take: USAGE_MAX,
+      select: {
+        id: true,
+        sessions: { orderBy: { date: 'desc' }, take: 1, select: { date: true } },
+      },
+    });
+    return rows.map(({ id, sessions: [latest] }) => ({
+      id,
+      lastDoneOn: latest ? toIsoDate(latest.date) : null,
+    }));
   }
 
   async find(userId: string, id: string): Promise<WorkoutTemplate | null> {

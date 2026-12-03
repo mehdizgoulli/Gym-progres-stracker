@@ -24,10 +24,14 @@ export class UsersService {
     return profile;
   }
 
-  /** For logged days: "today" is the user's, not the server's. */
-  async assertNotInFuture(userId: string, date: string): Promise<void> {
+  /** The user's calendar date, which is not always the server's. */
+  async today(userId: string): Promise<string> {
     const { timezone } = await this.getProfile(userId);
-    if (date > todayInTimezone(timezone, new Date())) {
+    return todayInTimezone(timezone, new Date());
+  }
+
+  async assertNotInFuture(userId: string, date: string): Promise<void> {
+    if (date > (await this.today(userId))) {
       throw new ValidationError([{ path: 'date', message: 'The date cannot be in the future' }]);
     }
   }

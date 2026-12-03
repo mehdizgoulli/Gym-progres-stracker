@@ -1,6 +1,7 @@
 import {
   bodyMetricTrendSchema,
   foodLogDaySchema,
+  friendRankingSchema,
   friendSchema,
   friendsOverviewSchema,
   problemDetailsSchema,
@@ -195,6 +196,47 @@ describe('Friends (integration)', () => {
         .send({ userId: owner.id, workouts: true })
         .expect(200);
       expect((await owner.api.get('/friends/sharing')).body).toMatchObject({ workouts: false });
+    });
+  });
+
+  describe('ranking', () => {
+    const today = () => new Date().toISOString().slice(0, 10);
+    const train = async (person: Person, date: string) => {
+      const exercise = await createExercise(person.api);
+      const body = sessionBody([exerciseLog(exercise.id, [60, 5])], { date });
+      await person.api.post('/workout-sessions').send(body).expect(201);
+    };
+    const ranking = async (person: Person) => {
+      const res = await person.api.get('/friends/ranking').expect(200);
+      return friendRankingSchema
+        .parse(res.body)
+        .entries.map(({ userId, workoutCount }) => [userId, workoutCount]);
+    };
+
+    it('counts this week of oneself and of friends who share workouts, nobody else', async () => {
+      const stranger = await createPerson();
+      for (const person of [owner, owner, stranger]) await train(person, today());
+      await train(owner, '2026-01-05');
+      for (const person of [owner, stranger]) await share(person, { workouts: true });
+      expect(await ranking(viewer)).toEqual([[viewer.id, 0]]);
+
+      await ask(viewer, owner).expect(204);
+      expect(await ranking(viewer)).toEqual([[viewer.id, 0]]);
+      await accept(owner);
+      expect(await ranking(viewer)).toEqual([
+        [owner.id, 2],
+        [viewer.id, 0],
+      ]);
+
+      await share(owner, { workouts: false, bodyWeight: true, measurements: true });
+      expect(await ranking(viewer)).toEqual([[viewer.id, 0]]);
+      await share(owner, { workouts: true });
+      await owner.api.post(`/friends/${viewer.id}/block`).expect(204);
+      expect(await ranking(viewer)).toEqual([[viewer.id, 0]]);
+    });
+
+    it('needs a login', async () => {
+      await request(app.getHttpServer()).get('/api/v1/friends/ranking').expect(401);
     });
   });
 

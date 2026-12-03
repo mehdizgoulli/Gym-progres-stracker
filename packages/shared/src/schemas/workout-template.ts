@@ -62,3 +62,11 @@ export const workoutTemplateSchema = z.object({
   ),
 });
 export type WorkoutTemplate = z.infer<typeof workoutTemplateSchema>;
+
+/** The workout whose turn it is. Null without templates. */
+export const nextWorkoutSchema = z.object({
+  next: z
+    .object({ template: workoutTemplateSchema, lastDoneOn: z.iso.date().nullable() })
+    .nullable(),
+});
+export type NextWorkout = z.infer<typeof nextWorkoutSchema>;

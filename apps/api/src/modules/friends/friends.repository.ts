@@ -1,6 +1,7 @@
 import type {
   Friend,
   FriendsOverview,
+  SharingCategory,
   SharingSettings,
   UpdateSharingSettingsInput,
 } from '@gym/shared';
@@ -43,6 +44,14 @@ const between = (userId: string, otherId: string): Prisma.FriendshipWhereInput =
   OR: [
     { requesterId: userId, addresseeId: otherId },
     { requesterId: otherId, addresseeId: userId },
+  ],
+});
+
+/** Users with an accepted friendship with this one. */
+const isFriendOf = (userId: string): Prisma.UserWhereInput => ({
+  OR: [
+    { sentFriendships: { some: { addresseeId: userId, status: 'ACCEPTED' } } },
+    { receivedFriendships: { some: { requesterId: userId, status: 'ACCEPTED' } } },
   ],
 });
 
@@ -157,14 +166,21 @@ export class FriendsRepository {
     const owner = await this.prisma.user.findFirst({
       where: {
         id: ownerId,
-        OR: [
-          { sentFriendships: { some: { addresseeId: viewerId, status: 'ACCEPTED' } } },
-          { receivedFriendships: { some: { requesterId: viewerId, status: 'ACCEPTED' } } },
-        ],
+        ...isFriendOf(viewerId),
       },
       select: otherUserSelect,
     });
     return owner && toFriend(owner);
+  }
+
+  async listFriendsSharing(viewerId: string, category: SharingCategory): Promise<Friend[]> {
+    const owners = await this.prisma.user.findMany({
+      where: { ...isFriendOf(viewerId), sharingSettings: { [category]: true } },
+      orderBy: { id: 'asc' },
+      take: RELATIONSHIPS_MAX,
+      select: otherUserSelect,
+    });
+    return owners.map(toFriend);
   }
 
   async getSharing(userId: string): Promise<SharingSettings> {
