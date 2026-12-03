@@ -12,6 +12,7 @@ export * from './schemas/common.js';
 export * from './schemas/exercise.js';
 export * from './schemas/food-log.js';
 export * from './schemas/food.js';
+export * from './schemas/friend.js';
 export * from './schemas/health.js';
 export * from './schemas/nutrition-goal.js';
 export * from './schemas/password.js';
