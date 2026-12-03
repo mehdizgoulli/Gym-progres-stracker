@@ -1,15 +1,19 @@
 import { saveWorkoutSessionSchema, todayInTimezone } from '@gym/shared';
+import type { FoodInput } from '@gym/shared';
 
 import { AppConfig } from '../config/app-config.js';
 import { parseEnv } from '../config/env.schema.js';
 import { PasswordHasher } from '../modules/auth/password-hasher.js';
 import { BodyMetricsRepository } from '../modules/body-metrics/body-metrics.repository.js';
+import { FoodLogRepository } from '../modules/food-log/food-log.repository.js';
+import { FoodsRepository } from '../modules/foods/foods.repository.js';
 import { NutritionGoalsRepository } from '../modules/nutrition-goals/nutrition-goals.repository.js';
 import { NutritionGoalsService } from '../modules/nutrition-goals/nutrition-goals.service.js';
 import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 import { generateDemoBodyMetrics } from './demo-body-metrics.js';
+import { generateDemoMeals } from './demo-meals.js';
 import { generateDemoSessions } from './demo-sessions.js';
 
 // Development only: (re)creates a demo account with months of training and measurements.
@@ -58,6 +62,20 @@ try {
   const bodyMetrics = new BodyMetricsRepository(prisma);
   for (const day of generateDemoBodyMetrics(today, WEEKS)) await bodyMetrics.save(user.id, day);
   await new NutritionGoalsService(new NutritionGoalsRepository(prisma)).recalculate(user.id);
+
+  const foodLog = new FoodLogRepository(prisma);
+  const foodsRepository = new FoodsRepository(prisma);
+  const foodIds = new Map<string, string>();
+  const demoFoodId = async (food: FoodInput) => {
+    const id = foodIds.get(food.name) ?? (await foodsRepository.createCustom(user.id, food)).id;
+    foodIds.set(food.name, id);
+    return id;
+  };
+  for (const { date, mealType, foods } of generateDemoMeals(today)) {
+    const items = [];
+    for (const { grams, ...food } of foods) items.push({ foodId: await demoFoodId(food), grams });
+    await foodLog.create(user.id, { date, mealType, items });
+  }
 
   process.stdout.write(
     `${sessions.length} workouts created. Log in as ${DEMO_EMAIL} / ${DEMO_PASSWORD}\n`,

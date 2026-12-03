@@ -35,7 +35,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     problem.instance = request.url;
     problem.requestId = request.id;
 
-    if (problem.status >= 500) {
+    if (problem.status >= 500 && !(exception instanceof DomainError)) {
       this.logger.error({ err: exception, requestId: request.id }, 'Unhandled error');
     }
 

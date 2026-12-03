@@ -7,6 +7,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
   ValidationError,
 } from '../errors/domain-errors.js';
 
@@ -46,6 +47,7 @@ describe('ProblemDetailsFilter', () => {
     [new NotFoundError('X'), 404],
     [new ConflictError('dup'), 409],
     [new ForbiddenError(), 403],
+    [new ServiceUnavailableError('try later'), 503],
     [new HttpException('upstream', HttpStatus.BAD_GATEWAY), 502],
     [new ValidationError([{ path: 'a', message: 'b' }]), 400],
     [new HttpException('nope', HttpStatus.UNAUTHORIZED), 401],

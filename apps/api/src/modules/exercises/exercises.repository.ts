@@ -6,6 +6,7 @@ import type {
 } from '@gym/shared';
 import { Injectable } from '@nestjs/common';
 
+import { escapeLike } from '../../common/db/escape-like.js';
 import {
   FOREIGN_KEY_VIOLATION,
   UNIQUE_VIOLATION,
@@ -94,9 +95,4 @@ export class ExercisesRepository {
       throw error;
     }
   }
-}
-
-/** Prisma parameterizes `contains` but leaves LIKE wildcards active. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, '\\$&');
 }

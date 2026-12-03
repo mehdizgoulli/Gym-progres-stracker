@@ -1,0 +1,34 @@
+{
+  "hits": [
+    {
+      "code": "9300658406720",
+      "product_name": "Yaourt à la Grecque Vanille",
+      "brands": ["xx:yoplait"]
+    },
+    {
+      "code": "9310653102558",
+      "product_name": "Chobani Greek Yogurt Passion Fruit",
+      "brands": ["xx:chobani"]
+    },
+    {
+      "code": "0065684118045",
+      "product_name": "Greek Yogurt Plain",
+      "brands": ["xx:Liberté Greek"]
+    },
+    {
+      "code": "0096619222155",
+      "product_name": "BLACK CHERRY / CERISE NOIRE",
+      "brands": ["xx:KIRKLAND"]
+    },
+    {
+      "code": "0060383058630",
+      "product_name": "Greek yogurt"
+    }
+  ],
+  "page": 1,
+  "page_size": 5,
+  "page_count": 1147,
+  "count": 5732,
+  "is_count_exact": true,
+  "timed_out": false
+}

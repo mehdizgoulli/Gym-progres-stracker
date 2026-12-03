@@ -1,4 +1,5 @@
 export * from './domain/dates.js';
+export * from './domain/food.js';
 export * from './domain/moving-average.js';
 export * from './domain/nutrition.js';
 export * from './domain/personal-records.js';
@@ -9,6 +10,8 @@ export * from './schemas/auth.js';
 export * from './schemas/body-metric.js';
 export * from './schemas/common.js';
 export * from './schemas/exercise.js';
+export * from './schemas/food-log.js';
+export * from './schemas/food.js';
 export * from './schemas/health.js';
 export * from './schemas/nutrition-goal.js';
 export * from './schemas/password.js';

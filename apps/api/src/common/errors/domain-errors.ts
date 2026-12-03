@@ -68,3 +68,14 @@ export class TooManyAttemptsError extends DomainError {
     this.name = 'TooManyAttemptsError';
   }
 }
+
+/** An external service we depend on does not answer. The message is shown to the user. */
+export class ServiceUnavailableError extends DomainError {
+  readonly status = 503;
+  readonly title = 'Service Unavailable';
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'ServiceUnavailableError';
+  }
+}
