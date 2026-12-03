@@ -4,9 +4,9 @@ import { NUTRITION_QUERY_KEY } from '@/lib/api/query-keys';
 
 import { fetchNutritionGoal } from './api';
 
-export function useNutritionGoal() {
+export function useNutritionGoal(date?: string) {
   return useQuery({
-    queryKey: [...NUTRITION_QUERY_KEY, 'goal'],
-    queryFn: ({ signal }) => fetchNutritionGoal(signal),
+    queryKey: [...NUTRITION_QUERY_KEY, 'goal', date],
+    queryFn: ({ signal }) => fetchNutritionGoal(date, signal),
   });
 }

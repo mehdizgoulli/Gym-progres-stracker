@@ -6,3 +6,8 @@ export function parseDecimal(text: string): number | null {
   if (trimmed === '') return null;
   return DECIMAL.test(trimmed) ? Number(trimmed.replace(',', '.')) : Number.NaN;
 }
+
+/** The opposite of parseDecimal, for number inputs without a unit to convert. */
+export function decimalToText(value: number | null): string {
+  return value === null || Number.isNaN(value) ? '' : String(value);
+}
