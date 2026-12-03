@@ -15,7 +15,8 @@ const bodyKeys = {
   all: ['body'] as const,
   latest: ['body', 'latest'] as const,
   list: (type: BodyMetricType) => ['body', 'list', type] as const,
-  trend: (query: BodyMetricTrendQuery) => ['body', 'trend', query] as const,
+  trend: (query: BodyMetricTrendQuery, friendId?: string) =>
+    ['body', 'trend', query, friendId] as const,
 };
 
 export function useLatestMetrics() {
@@ -34,13 +35,15 @@ export function useMetrics(type: BodyMetricType) {
   });
 }
 
-export function useMetricTrend(query: BodyMetricTrendQuery) {
+export function useMetricTrend(query: BodyMetricTrendQuery, friendId?: string) {
   return useQuery({
-    queryKey: bodyKeys.trend(query),
-    queryFn: ({ signal }) => fetchMetricTrend(query, signal),
+    queryKey: bodyKeys.trend(query, friendId),
+    queryFn: ({ signal }) => fetchMetricTrend(query, friendId, signal),
     // Another period may keep the old chart while loading, another type must not: wrong unit.
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[2].type === query.type ? previous : undefined,
+      previousQuery?.queryKey[2].type === query.type && previousQuery.queryKey[3] === friendId
+        ? previous
+        : undefined,
   });
 }
 

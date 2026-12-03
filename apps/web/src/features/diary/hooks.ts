@@ -30,17 +30,17 @@ const FIVE_MINUTES_MS = 5 * 60_000;
 const diaryKeys = {
   /** Days and recent foods: everything that changes with an entry. */
   log: ['diary', 'log'] as const,
-  day: (date: string) => ['diary', 'log', 'day', date] as const,
+  day: (date: string, friendId?: string) => ['diary', 'log', 'day', date, friendId] as const,
   recent: ['diary', 'log', 'recent'] as const,
   foods: ['diary', 'foods'] as const,
   meals: ['diary', 'meals'] as const,
   openFoodFacts: (search: string) => ['diary', 'open-food-facts', search] as const,
 };
 
-export function useDay(date: string) {
+export function useDay(date: string, friendId?: string) {
   return useQuery({
-    queryKey: diaryKeys.day(date),
-    queryFn: ({ signal }) => fetchDay(date, signal),
+    queryKey: diaryKeys.day(date, friendId),
+    queryFn: ({ signal }) => fetchDay(date, friendId, signal),
   });
 }
 

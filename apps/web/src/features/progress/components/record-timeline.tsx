@@ -6,21 +6,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
 import { describeRecord } from '@/lib/describe-record';
 import { formatDate } from '@/lib/format-date';
+import { sessionHref } from '@/lib/session-href';
 
 import { useRecords } from '../hooks';
 
-export function RecordTimeline() {
+export function RecordTimeline({ friendId }: { friendId: string | undefined }) {
   return (
     <section aria-label="Personal records" className="space-y-4 rounded-md border bg-card p-4">
       <h2 className="text-lg font-semibold tracking-tight">Personal records</h2>
-      <RecordItems />
+      <RecordItems friendId={friendId} />
     </section>
   );
 }
 
-function RecordItems() {
+function RecordItems({ friendId }: { friendId: string | undefined }) {
   const { units } = useUserSettings();
-  const query = useRecords();
+  const query = useRecords(friendId);
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
 
@@ -39,7 +40,7 @@ function RecordItems() {
         {records.map((record) => (
           <li key={record.id}>
             <Link
-              href={`/workouts/sessions/${record.sessionId}`}
+              href={sessionHref(record.sessionId, friendId)}
               className="block py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
             >
               <span className="flex flex-wrap justify-between gap-x-4">

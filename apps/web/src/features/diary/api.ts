@@ -22,6 +22,7 @@ import type {
 } from '@gym/shared';
 import { z } from 'zod';
 
+import { ownerPath } from '@/lib/api/owner-path';
 import { toQueryString } from '@/lib/api/query-string';
 import { apiClient } from '@/lib/auth/session';
 
@@ -33,8 +34,12 @@ const mealPageSchema = pageSchema(mealTemplateSchema);
 
 const path = (base: string, id: string) => `${base}/${encodeURIComponent(id)}`;
 
-export function fetchDay(date: string, signal: AbortSignal): Promise<FoodLogDay> {
-  return apiClient.request(`/food-log${toQueryString({ date })}`, {
+export function fetchDay(
+  date: string,
+  friendId: string | undefined,
+  signal: AbortSignal,
+): Promise<FoodLogDay> {
+  return apiClient.request(ownerPath(`/food-log${toQueryString({ date })}`, friendId), {
     schema: foodLogDaySchema,
     signal,
   });

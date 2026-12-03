@@ -22,23 +22,23 @@ import type { LastPerformanceFilters } from './api';
 const sessionKeys = {
   all: ['sessions'] as const,
   list: ['sessions', 'list'] as const,
-  detail: (id: string) => ['sessions', 'detail', id] as const,
+  detail: (id: string, friendId?: string) => ['sessions', 'detail', id, friendId] as const,
   last: (filters: LastPerformanceFilters) => ['sessions', 'last', filters] as const,
 };
 
-export function useSessions() {
+export function useSessions(friendId?: string) {
   return useInfiniteQuery({
-    queryKey: sessionKeys.list,
-    queryFn: ({ pageParam, signal }) => fetchSessions(pageParam, signal),
+    queryKey: [...sessionKeys.list, friendId],
+    queryFn: ({ pageParam, signal }) => fetchSessions(pageParam, friendId, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 }
 
-export function useWorkoutSession(id: string) {
+export function useWorkoutSession(id: string, friendId?: string) {
   return useQuery({
-    queryKey: sessionKeys.detail(id),
-    queryFn: ({ signal }) => fetchSession(id, signal),
+    queryKey: sessionKeys.detail(id, friendId),
+    queryFn: ({ signal }) => fetchSession(id, friendId, signal),
     retry: retryUnlessClientError,
   });
 }

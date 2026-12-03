@@ -13,6 +13,7 @@ import type {
 } from '@gym/shared';
 import { z } from 'zod';
 
+import { ownerPath } from '@/lib/api/owner-path';
 import { toQueryString } from '@/lib/api/query-string';
 import { apiClient } from '@/lib/auth/session';
 
@@ -24,16 +25,24 @@ const sessionPath = (id: string) => `${PATH}/${encodeURIComponent(id)}`;
 
 export function fetchSessions(
   cursor: string | undefined,
+  friendId: string | undefined,
   signal: AbortSignal,
 ): Promise<Page<WorkoutSessionSummary>> {
-  return apiClient.request(`${PATH}${toQueryString({ cursor })}`, {
+  return apiClient.request(ownerPath(`${PATH}${toQueryString({ cursor })}`, friendId), {
     schema: sessionPageSchema,
     signal,
   });
 }
 
-export function fetchSession(id: string, signal: AbortSignal): Promise<WorkoutSession> {
-  return apiClient.request(sessionPath(id), { schema: workoutSessionSchema, signal });
+export function fetchSession(
+  id: string,
+  friendId: string | undefined,
+  signal: AbortSignal,
+): Promise<WorkoutSession> {
+  return apiClient.request(ownerPath(sessionPath(id), friendId), {
+    schema: workoutSessionSchema,
+    signal,
+  });
 }
 
 export interface LastPerformanceFilters {

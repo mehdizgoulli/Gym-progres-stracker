@@ -1,6 +1,7 @@
 import type { MacroName, NutrientTotals } from '@gym/shared';
 import { MACRO_NAMES } from '@gym/shared';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { ProgressRing } from '@/components/charts/progress-ring';
 import { QueryError } from '@/components/query-error';
@@ -10,24 +11,45 @@ import { useNutritionGoal } from '@/features/nutrition';
 import { formatWhole } from '../format';
 import { MACRO_LABELS } from '../labels';
 
-export function DaySummary({ date, totals }: { date: string; totals: NutrientTotals }) {
+/** Our own day, with the targets that were in force. */
+export function OwnDaySummary({ date, totals }: { date: string; totals: NutrientTotals }) {
   const query = useNutritionGoal(date);
   if (query.isPending) return <Skeleton className="h-40 w-full" />;
   if (query.isError) return <QueryError error={query.error} onRetry={query.refetch} />;
-  const { goal } = query.data;
+  return (
+    <DaySummary totals={totals} targets={query.data.goal}>
+      {!query.data.goal && (
+        <p className="text-sm">
+          There are no targets for this day.{' '}
+          <Link href="/nutrition/targets" className="underline underline-offset-4">
+            Calculate my targets
+          </Link>
+        </p>
+      )}
+    </DaySummary>
+  );
+}
+
+interface DaySummaryProps {
+  totals: NutrientTotals;
+  targets: ({ calories: number } & Record<MacroName, number>) | null;
+  children?: ReactNode;
+}
+
+export function DaySummary({ totals, targets, children }: DaySummaryProps) {
   const isIncomplete = (name: MacroName) => totals.incomplete.includes(name);
 
   return (
     <section aria-label="Day total" className="space-y-4 rounded-md border bg-card p-4">
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Total name="Calories" unit="kcal" value={totals.kcal} target={goal?.calories} />
+        <Total name="Calories" unit="kcal" value={totals.kcal} target={targets?.calories} />
         {MACRO_NAMES.map((name) => (
           <Total
             key={name}
             name={MACRO_LABELS[name]}
             unit="g"
             value={totals[name]}
-            target={goal?.[name]}
+            target={targets?.[name]}
             isIncomplete={isIncomplete(name)}
           />
         ))}
@@ -37,14 +59,7 @@ export function DaySummary({ date, totals }: { date: string; totals: NutrientTot
           * Some foods do not say how much they contain, so the real total is higher.
         </p>
       )}
-      {!goal && (
-        <p className="text-sm">
-          There are no targets for this day.{' '}
-          <Link href="/nutrition/targets" className="underline underline-offset-4">
-            Calculate my targets
-          </Link>
-        </p>
-      )}
+      {children}
     </section>
   );
 }
