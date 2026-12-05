@@ -3,7 +3,23 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { PROGRESS_QUERY_KEY } from '@/lib/api/query-keys';
 
-import { fetchRecords, fetchStrengthTrend, fetchTrainedExercises, fetchWeeklyVolume } from './api';
+import {
+  fetchBests,
+  fetchRecords,
+  fetchStrengthTrend,
+  fetchTrainedExercises,
+  fetchWeeklyVolume,
+} from './api';
+
+/** Bests from before the workout; a live workout adds its own sets on top. */
+export function useBests(exerciseIds: string[]) {
+  return useQuery({
+    queryKey: [...PROGRESS_QUERY_KEY, 'bests', [...exerciseIds].sort()],
+    queryFn: ({ signal }) => fetchBests(exerciseIds, signal),
+    enabled: exerciseIds.length > 0,
+    staleTime: Infinity,
+  });
+}
 
 export function useTrainedExercises(friendId?: string) {
   return useQuery({

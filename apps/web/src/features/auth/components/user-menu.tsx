@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/components/avatar';
+import { clearLiveWorkouts } from '@/features/live';
 import { sessionManager } from '@/lib/auth/session';
 import { useSession } from '@/lib/auth/use-session';
 import { applyTheme, parseTheme, themeSchema } from '@/lib/theme';
@@ -27,6 +28,7 @@ export function UserMenu() {
   const [theme, setTheme] = useState<Theme>('system');
   const logout = useMutation({
     mutationFn: () => sessionManager.logout(),
+    onSuccess: clearLiveWorkouts,
     onError: () => toast.error('Could not log out, try again'),
   });
   if (session.status !== 'authenticated') return null;

@@ -6,15 +6,17 @@ import { Disc } from '@/components/discs';
 import { QueryError } from '@/components/query-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLiveWorkout } from '@/features/live';
+import type { LiveWorkout } from '@/features/live';
 import { useLastPerformances, useSessions } from '@/features/sessions';
 import { useNextWorkout } from '@/features/templates';
+import { useSession } from '@/lib/auth/use-session';
 import { useUserSettings } from '@/lib/auth/use-user-settings';
+import { bestSet } from '@/lib/best-set';
 import { describeDaysAgo } from '@/lib/days-ago';
 import { sessionHref } from '@/lib/session-href';
 import { cn } from '@/lib/utils';
 import { formatWeight } from '@/lib/weight';
-
-import { bestSet } from '../best-set';
 
 export function WorkoutTile({ today, className }: { today: string; className: string }) {
   return (
@@ -32,6 +34,8 @@ export function WorkoutTile({ today, className }: { today: string; className: st
 }
 
 function WorkoutContent({ today }: { today: string }) {
+  const session = useSession();
+  const live = useLiveWorkout(session.status === 'authenticated' ? session.user.id : null);
   const sessions = useSessions();
   const nextWorkout = useNextWorkout();
   if (sessions.isPending || nextWorkout.isPending) return <Skeleton className="relative h-56" />;
@@ -40,10 +44,29 @@ function WorkoutContent({ today }: { today: string }) {
     return <QueryError error={nextWorkout.error} onRetry={nextWorkout.refetch} />;
   }
 
+  if (live.workout) return <InProgress workout={live.workout} />;
   const latest = sessions.data.pages[0]?.items[0];
   if (latest?.date === today) return <DoneToday session={latest} />;
   const { next } = nextWorkout.data;
   return next ? <NextTemplate next={next} today={today} /> : <NoTemplate />;
+}
+
+function InProgress({ workout }: { workout: LiveWorkout }) {
+  const done = workout.exercises.flatMap((item) => item.sets).filter((set) => set.done).length;
+  return (
+    <>
+      <Headline
+        kicker="In progress"
+        title={workout.name}
+        detail={`${done} ${done === 1 ? 'set' : 'sets'} done so far`}
+      />
+      <Actions>
+        <Button size="lg" asChild>
+          <Link href="/workouts/live">Continue</Link>
+        </Button>
+      </Actions>
+    </>
+  );
 }
 
 function DoneToday({ session }: { session: WorkoutSessionSummary }) {
@@ -65,7 +88,7 @@ function DoneToday({ session }: { session: WorkoutSessionSummary }) {
           <Link href={sessionHref(id, undefined)}>See the workout</Link>
         </Button>
         <Button size="lg" variant="outline" asChild>
-          <Link href="/workouts/sessions/new">Log another</Link>
+          <Link href="/workouts/live">Train again</Link>
         </Button>
       </Actions>
     </>
@@ -108,7 +131,7 @@ function NextTemplate({ next: { template, lastDoneOn }, today }: NextTemplatePro
       />
       <Actions>
         <Button size="lg" asChild>
-          <Link href={`/workouts/sessions/new?template=${template.id}`}>Log this workout</Link>
+          <Link href={`/workouts/live?template=${template.id}`}>Start workout</Link>
         </Button>
         <Button size="lg" variant="outline" asChild>
           <Link href="/workouts">Choose another</Link>
@@ -128,7 +151,7 @@ function NoTemplate() {
       />
       <Actions>
         <Button size="lg" asChild>
-          <Link href="/workouts/sessions/new">Log a workout</Link>
+          <Link href="/workouts/live">Start a workout</Link>
         </Button>
         <Button size="lg" variant="outline" asChild>
           <Link href="/workouts/templates/new">Create a template</Link>

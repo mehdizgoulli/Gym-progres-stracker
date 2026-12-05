@@ -39,7 +39,7 @@ test('the home page charts strength, volume and records, and follows new workout
   await expect(records).toContainText('Heaviest for 10 reps: 66 kg (was 60 kg)');
 
   await page.getByRole('link', { name: 'Workouts' }).click();
-  await page.getByRole('link', { name: 'Log a workout' }).click();
+  await page.getByRole('link', { name: 'Log a past workout' }).click();
   await page.getByLabel('Search exercises').fill('Barbell bench press');
   await page.getByRole('button', { name: 'Add Barbell bench press', exact: true }).click();
   await page.getByLabel('Weight in kg, Barbell bench press set 1').fill('72');

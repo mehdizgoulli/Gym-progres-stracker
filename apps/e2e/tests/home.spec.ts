@@ -17,9 +17,11 @@ test('the home page says what to do today, and follows what was done', async ({ 
   const ranking = page.getByRole('region', { name: 'You and your friends' });
   await expect(ranking.getByRole('listitem')).toHaveText(/You\s*0 workouts/);
 
-  await workout.getByRole('link', { name: 'Log this workout' }).click();
-  await page.getByLabel('Weight in kg, Barbell bench press set 1').fill('80');
-  await page.getByLabel('Reps, Barbell bench press set 1').fill('5');
+  await workout.getByRole('link', { name: 'Start workout' }).click();
+  await page.getByLabel('kg, Set 1').fill('80');
+  await page.getByLabel('Reps, Set 1').fill('5');
+  await page.getByRole('button', { name: 'Set 1 done' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
   await page.getByRole('button', { name: 'Save workout' }).click();
   await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible();
 
