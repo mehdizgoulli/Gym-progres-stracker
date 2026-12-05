@@ -28,7 +28,13 @@ test('create a "Push day" template, reorder it with keyboard and mouse, edit and
 
   // Keyboard: pick up, move up one place, drop.
   const announcement = page.getByRole('status').filter({ hasText: 'Landmine press' });
-  await page.getByRole('button', { name: 'Move Landmine press', exact: true }).focus();
+  const handle = page.getByRole('button', { name: 'Move Landmine press', exact: true });
+  // In the middle of the screen, so picking it up does not scroll the page under the next key.
+  // Typed by hand: the tests are compiled without the DOM library.
+  await handle.evaluate((element: { scrollIntoView: (options: object) => void }) => {
+    element.scrollIntoView({ block: 'center' });
+  });
+  await handle.focus();
   await page.keyboard.press('Space');
   await expect(announcement).toContainText('is over position 3 of 3');
   await page.keyboard.press('ArrowUp');
