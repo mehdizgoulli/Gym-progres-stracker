@@ -1,6 +1,7 @@
 import { E1RM_MAX_REPS } from '@gym/shared';
 import type {
   Exercise,
+  ExerciseBestsList,
   MuscleGroup,
   PaginationQuery,
   ProgressRange,
@@ -97,6 +98,29 @@ export class ProgressRepository {
       muscleGroup: row.muscle_group,
       volumeKg: row.volume_kg,
     }));
+  }
+
+  /** The best value per exercise and kind of record, baselines included. */
+  async findBests(userId: string, exerciseIds: string[]): Promise<ExerciseBestsList> {
+    const rows = await this.prisma.personalRecord.groupBy({
+      by: ['exerciseId', 'type', 'reps'],
+      where: {
+        userId,
+        exerciseId: { in: exerciseIds },
+        type: { in: ['BEST_E1RM', 'MAX_WEIGHT_AT_REPS'] },
+      },
+      _max: { value: true },
+    });
+    const byExercise = new Map<string, ExerciseBestsList[number]>();
+    for (const { exerciseId, type, reps, _max } of rows) {
+      const value = _max.value?.toNumber();
+      if (value === undefined) continue;
+      const bests = byExercise.get(exerciseId) ?? { exerciseId, e1rmKg: null, weightByReps: {} };
+      if (type === 'BEST_E1RM') bests.e1rmKg = value;
+      else if (reps !== null) bests.weightByReps[String(reps)] = value;
+      byExercise.set(exerciseId, bests);
+    }
+    return [...byExercise.values()];
   }
 
   /** Newest first, without baselines. May return one row more than the limit; see toPage(). */

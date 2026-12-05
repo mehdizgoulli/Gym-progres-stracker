@@ -1,6 +1,8 @@
 import { addDays, estimateOneRepMax, isoWeeksInRange, roundKg, startOfIsoWeek } from '@gym/shared';
 import type {
   Exercise,
+  ExerciseBestsList,
+  ExerciseBestsQuery,
   Page,
   PaginationQuery,
   ProgressRange,
@@ -53,6 +55,10 @@ export class ProgressService {
         ),
       };
     });
+  }
+
+  getBests(userId: string, { exerciseIds }: ExerciseBestsQuery): Promise<ExerciseBestsList> {
+    return this.progress.findBests(userId, exerciseIds);
   }
 
   async listRecords(userId: string, query: PaginationQuery): Promise<Page<RecordTimelineItem>> {

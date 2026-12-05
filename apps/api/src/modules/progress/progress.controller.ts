@@ -1,6 +1,13 @@
-import { paginationQuerySchema, progressRangeSchema, strengthTrendQuerySchema } from '@gym/shared';
+import {
+  exerciseBestsQuerySchema,
+  paginationQuerySchema,
+  progressRangeSchema,
+  strengthTrendQuerySchema,
+} from '@gym/shared';
 import type {
   Exercise,
+  ExerciseBestsList,
+  ExerciseBestsQuery,
   Page,
   PaginationQuery,
   ProgressRange,
@@ -46,6 +53,15 @@ export class ProgressController {
     @Query(new ZodValidationPipe(progressRangeSchema)) range: ProgressRange,
   ): Promise<WeeklyVolume> {
     return this.progress.getWeeklyVolume(user.id, range);
+  }
+
+  @Get('bests')
+  @ApiOperation({ summary: 'Best values so far for the given exercises, to spot records live' })
+  getBests(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(exerciseBestsQuerySchema)) query: ExerciseBestsQuery,
+  ): Promise<ExerciseBestsList> {
+    return this.progress.getBests(user.id, query);
   }
 
   @Get('records')
