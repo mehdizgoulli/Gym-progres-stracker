@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { daysBetween } from '../domain/dates.js';
 
 import { exerciseSchema, muscleGroupSchema } from './exercise.js';
-import { personalRecordSchema } from './workout-session.js';
+import { SESSION_MAX_EXERCISES, personalRecordSchema } from './workout-session.js';
 
 /** Two years, leap day included. Keeps one request from aggregating a whole lifetime. */
 export const PROGRESS_MAX_RANGE_DAYS = 731;
@@ -51,3 +51,22 @@ export const recordTimelineItemSchema = personalRecordSchema.omit({ setId: true 
   exerciseName: z.string(),
 });
 export type RecordTimelineItem = z.infer<typeof recordTimelineItemSchema>;
+
+export const exerciseBestsQuerySchema = z.object({
+  /** Comma-separated in the URL. */
+  exerciseIds: z
+    .string()
+    .transform((value) => value.split(','))
+    .pipe(z.array(z.uuid()).min(1).max(SESSION_MAX_EXERCISES)),
+});
+export type ExerciseBestsQuery = z.infer<typeof exerciseBestsQuerySchema>;
+
+/** Only exercises with a logged working set are listed. */
+export const exerciseBestsListSchema = z.array(
+  z.object({
+    exerciseId: z.uuid(),
+    e1rmKg: z.number().nullable(),
+    weightByReps: z.record(z.string(), z.number()),
+  }),
+);
+export type ExerciseBestsList = z.infer<typeof exerciseBestsListSchema>;

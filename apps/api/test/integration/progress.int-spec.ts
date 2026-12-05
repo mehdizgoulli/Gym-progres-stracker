@@ -1,5 +1,6 @@
 import {
   addDays,
+  exerciseBestsListSchema,
   exerciseSchema,
   isoWeeksInRange,
   pageSchema,
@@ -62,9 +63,24 @@ describe('Progress (integration)', () => {
     trainedExercisesSchema.parse(await get(api, 'exercises'));
 
   it('requires authentication on every route', async () => {
-    for (const path of ['exercises', 'strength', 'volume', 'records']) {
+    for (const path of ['exercises', 'strength', 'volume', 'records', 'bests']) {
       await request(app.getHttpServer()).get(`/api/v1/progress/${path}`).expect(401);
     }
+  });
+
+  it('gives the bests so far of the asked exercises, own sets only', async () => {
+    await logSession(alice, '2026-11-02', exerciseLog(bench, [80, 5], [70, 8]));
+    await logSession(alice, '2026-11-05', exerciseLog(bench, [82.5, 5]));
+    await logSession(alice, '2026-11-06', exerciseLog(pullUp, [0, 10]));
+    await logSession(bob, '2026-11-06', exerciseLog(bench, [200, 5]));
+    const bests = async (api: UserApi, ids: string[]) =>
+      exerciseBestsListSchema.parse(await get(api, 'bests', { exerciseIds: ids.join(',') }));
+
+    expect(await bests(alice, [bench, squat, pullUp])).toEqual([
+      { exerciseId: bench, e1rmKg: 96.25, weightByReps: { '5': 82.5, '8': 70 } },
+    ]);
+    expect(await bests(bob, [squat])).toEqual([]);
+    await alice.get('/progress/bests').query({ exerciseIds: 'nope' }).expect(400);
   });
 
   it('gives the best e1RM per day, ignoring warm-ups and sets above 12 reps', async () => {
