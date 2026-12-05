@@ -1,6 +1,7 @@
 import type {
   CreateWorkoutTemplateInput,
   IdParam,
+  NextWorkout,
   Page,
   PaginationQuery,
   UpdateWorkoutTemplateInput,
@@ -35,6 +36,13 @@ export class WorkoutTemplatesController {
     @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
   ): Promise<Page<WorkoutTemplateSummary>> {
     return this.templates.list(user.id, query);
+  }
+
+  // Declared before ':id', which would otherwise match it.
+  @Get('next')
+  @ApiOperation({ summary: 'The template whose turn it is' })
+  getNext(@CurrentUser() user: AuthUser): Promise<NextWorkout> {
+    return this.templates.getNext(user.id);
   }
 
   @Get(':id')

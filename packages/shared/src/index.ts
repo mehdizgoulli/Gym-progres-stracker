@@ -1,6 +1,7 @@
 export * from './domain/dates.js';
 export * from './domain/food.js';
 export * from './domain/moving-average.js';
+export * from './domain/next-template.js';
 export * from './domain/nutrition.js';
 export * from './domain/personal-records.js';
 export * from './domain/strength.js';

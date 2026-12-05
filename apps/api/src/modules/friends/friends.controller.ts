@@ -1,6 +1,7 @@
 import type {
   Friend,
   FriendParam,
+  FriendRanking,
   FriendsOverview,
   IdParam,
   SendFriendRequestInput,
@@ -37,6 +38,12 @@ export class FriendsController {
   @ApiOperation({ summary: 'Friends, open requests and blocked people' })
   getOverview(@CurrentUser() user: AuthUser): Promise<FriendsOverview> {
     return this.friends.getOverview(user.id);
+  }
+
+  @Get('ranking')
+  @ApiOperation({ summary: 'Workouts this week, of you and the friends who share theirs' })
+  getRanking(@CurrentUser() user: AuthUser): Promise<FriendRanking> {
+    return this.friends.getRanking(user.id);
   }
 
   @Get('sharing')

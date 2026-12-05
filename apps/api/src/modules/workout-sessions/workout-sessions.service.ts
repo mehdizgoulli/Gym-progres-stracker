@@ -3,6 +3,7 @@ import type {
   LastPerformanceQuery,
   Page,
   PaginationQuery,
+  ProgressRange,
   SaveWorkoutSessionInput,
   WorkoutSession,
   WorkoutSessionSummary,
@@ -32,6 +33,11 @@ export class WorkoutSessionsService {
 
   async get(userId: string, id: string): Promise<WorkoutSession> {
     return requireSession(await this.sessions.find(userId, id));
+  }
+
+  /** Workouts per user in a range of dates. Callers must have checked access to these users. */
+  countByUser(userIds: string[], range: ProgressRange): Promise<Map<string, number>> {
+    return this.sessions.countByUser(userIds, range);
   }
 
   getLastPerformances(userId: string, query: LastPerformanceQuery): Promise<LastPerformance[]> {

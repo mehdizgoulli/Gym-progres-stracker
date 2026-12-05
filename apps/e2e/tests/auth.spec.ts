@@ -10,7 +10,7 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
 }) => {
   const email = `e2e-${randomUUID()}@example.com`;
   const password = 'correct horse battery';
-  const dashboard = page.getByRole('heading', { name: 'Dashboard' });
+  const home = page.getByRole('heading', { name: 'Hi, Sam' });
 
   await page.goto('/register');
   await page.getByLabel('Invite code').fill(createInviteCode());
@@ -18,21 +18,21 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(dashboard).toBeVisible();
+  await expect(home).toBeVisible();
   // A new account has nothing to chart yet.
   await expect(page.getByRole('main').getByRole('link', { name: 'Log a workout' })).toBeVisible();
 
   // The access token only lives in memory, so a reload proves the silent refresh works.
   await page.reload();
-  await expect(dashboard).toBeVisible();
+  await expect(home).toBeVisible();
   const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   expect(stored).toBe('[{},{}]');
 
   // Two tabs refreshing at the same moment must not look like token theft.
   const otherTab = await context.newPage();
   await Promise.all([page.reload(), otherTab.goto('/')]);
-  await expect(dashboard).toBeVisible();
-  await expect(otherTab.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(home).toBeVisible();
+  await expect(otherTab.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
   await otherTab.close();
 
   const account = page.getByRole('button', { name: 'Account of Sam' });
@@ -61,5 +61,5 @@ test('register, stay logged in across reloads and tabs, edit the profile, log ou
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(dashboard).toBeVisible();
+  await expect(home).toBeVisible();
 });

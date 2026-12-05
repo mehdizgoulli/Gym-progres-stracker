@@ -81,3 +81,17 @@ export const friendNutritionTargetsSchema = z.object({
     .nullable(),
 });
 export type FriendNutritionTargets = z.infer<typeof friendNutritionTargetsSchema>;
+
+/** Workouts this week of ourselves and of the friends who share their workouts, most first. */
+export const friendRankingSchema = z.object({
+  weekStart: z.iso.date(),
+  entries: z.array(
+    z.object({
+      userId: z.uuid(),
+      displayName: z.string(),
+      workoutCount: z.number().int(),
+      isMe: z.boolean(),
+    }),
+  ),
+});
+export type FriendRanking = z.infer<typeof friendRankingSchema>;

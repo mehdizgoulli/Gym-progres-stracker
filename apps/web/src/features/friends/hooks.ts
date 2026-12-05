@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { HOME_QUERY_KEY } from '@/lib/api/query-keys';
 import { retryUnlessClientError } from '@/lib/api/retry';
 
 import {
@@ -9,6 +10,7 @@ import {
   fetchFriend,
   fetchFriendTargets,
   fetchFriends,
+  fetchRanking,
   fetchSharing,
   sendFriendRequest,
   updateSharing,
@@ -28,6 +30,13 @@ export function useFriends(refetchInterval: number | false = false) {
     queryKey: friendKeys.overview,
     queryFn: ({ signal }) => fetchFriends(signal),
     refetchInterval,
+  });
+}
+
+export function useRanking() {
+  return useQuery({
+    queryKey: [...HOME_QUERY_KEY, 'ranking'],
+    queryFn: ({ signal }) => fetchRanking(signal),
   });
 }
 
@@ -92,7 +101,10 @@ export function useFriendAction<TVariables>(
     // Not in the component: it is gone once the lists are refreshed.
     onSuccess: () => {
       toast.success(successMessage);
-      return queryClient.invalidateQueries({ queryKey: friendKeys.overview });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: friendKeys.overview }),
+        queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEY }),
+      ]);
     },
   });
 }

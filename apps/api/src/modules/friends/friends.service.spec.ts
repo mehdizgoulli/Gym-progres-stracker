@@ -5,6 +5,8 @@ import {
   NotFoundError,
   ValidationError,
 } from '../../common/errors/domain-errors.js';
+import type { UsersService } from '../users/users.service.js';
+import type { WorkoutSessionsService } from '../workout-sessions/workout-sessions.service.js';
 
 import { FriendAccessPolicy } from './friend-access.policy.js';
 import { NOTHING_SHARED } from './friends.repository.js';
@@ -22,15 +24,40 @@ describe('friends', () => {
     block: vi.fn(),
     unblock: vi.fn(),
     findFriend: vi.fn(),
+    listFriendsSharing: vi.fn(),
     getSharing: vi.fn(),
     updateSharing: vi.fn(),
   };
   const policy = new FriendAccessPolicy(repo as unknown as FriendsRepository);
-  const service = new FriendsService(repo as unknown as FriendsRepository, policy);
+  const countByUser = vi.fn();
+  const service = new FriendsService(
+    repo as unknown as FriendsRepository,
+    policy,
+    {
+      getProfile: () => Promise.resolve({ displayName: 'Me', timezone: 'UTC' }),
+    } as unknown as UsersService,
+    { countByUser } as unknown as WorkoutSessionsService,
+  );
   const email = 'sam@example.com';
 
   beforeEach(() => {
     vi.resetAllMocks();
+  });
+
+  it('ranks by workouts, then by name, and only counts people whose workouts are shared', async () => {
+    repo.listFriendsSharing.mockResolvedValue([
+      { userId: 'z', displayName: 'Zoe' },
+      { userId: 'a', displayName: 'Ali' },
+    ]);
+    countByUser.mockResolvedValue(new Map([['a', 3]]));
+    const { entries } = await service.getRanking('me');
+    expect(entries.map((entry) => [entry.displayName, entry.workoutCount, entry.isMe])).toEqual([
+      ['Ali', 3, false],
+      ['Me', 0, true],
+      ['Zoe', 0, false],
+    ]);
+    expect(repo.listFriendsSharing).toHaveBeenCalledWith('me', 'workouts');
+    expect(countByUser.mock.calls[0]?.[0]).toEqual(['me', 'z', 'a']);
   });
 
   describe('FriendAccessPolicy', () => {

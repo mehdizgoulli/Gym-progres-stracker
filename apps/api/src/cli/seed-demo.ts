@@ -1,4 +1,8 @@
-import { saveWorkoutSessionSchema, todayInTimezone } from '@gym/shared';
+import {
+  createWorkoutTemplateSchema,
+  saveWorkoutSessionSchema,
+  todayInTimezone,
+} from '@gym/shared';
 import type { FoodInput } from '@gym/shared';
 
 import { AppConfig } from '../config/app-config.js';
@@ -11,6 +15,7 @@ import { FriendsRepository } from '../modules/friends/friends.repository.js';
 import { NutritionGoalsRepository } from '../modules/nutrition-goals/nutrition-goals.repository.js';
 import { NutritionGoalsService } from '../modules/nutrition-goals/nutrition-goals.service.js';
 import { WorkoutSessionsRepository } from '../modules/workout-sessions/workout-sessions.repository.js';
+import { WorkoutTemplatesRepository } from '../modules/workout-templates/workout-templates.repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 import { generateDemoBodyMetrics } from './demo-body-metrics.js';
@@ -55,9 +60,32 @@ async function recreateAccount({ email, displayName, weeks }: typeof DEMO): Prom
 
   const repository = new WorkoutSessionsRepository(prisma);
   const sessions = generateDemoSessions(today, weeks);
-  for (const { exercises, ...session } of sessions) {
+  const templates = new WorkoutTemplatesRepository(prisma);
+  const templateIds = new Map<string, string>();
+  const demoTemplateId = async ({ name, exercises }: (typeof sessions)[number]) => {
+    const id =
+      templateIds.get(name) ??
+      (
+        await templates.create(
+          user.id,
+          createWorkoutTemplateSchema.parse({
+            name,
+            exercises: exercises.map((item) => ({
+              exerciseId: idByName.get(item.name),
+              targetSets: item.sets.length,
+              targetReps: item.sets.at(-1)?.reps,
+            })),
+          }),
+        )
+      ).id;
+    templateIds.set(name, id);
+    return id;
+  };
+  for (const demo of sessions) {
+    const { exercises, ...session } = demo;
     const input = saveWorkoutSessionSchema.parse({
       ...session,
+      templateId: await demoTemplateId(demo),
       exercises: exercises.map(({ name, sets }) => ({ exerciseId: idByName.get(name), sets })),
     });
     await repository.create(user.id, input);

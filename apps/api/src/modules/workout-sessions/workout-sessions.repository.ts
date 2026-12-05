@@ -2,6 +2,7 @@ import type {
   LastPerformance,
   LastPerformanceQuery,
   PaginationQuery,
+  ProgressRange,
   SaveWorkoutSessionInput,
   WorkoutSession,
   WorkoutSessionSummary,
@@ -41,6 +42,18 @@ export class WorkoutSessionsRepository {
 
   async find(userId: string, id: string): Promise<WorkoutSession | null> {
     return findDetail(this.prisma, userId, id);
+  }
+
+  async countByUser(userIds: string[], range: ProgressRange): Promise<Map<string, number>> {
+    const rows = await this.prisma.workoutSession.groupBy({
+      by: ['userId'],
+      where: {
+        userId: { in: userIds },
+        date: { gte: fromIsoDate(range.from), lte: fromIsoDate(range.to) },
+      },
+      _count: true,
+    });
+    return new Map(rows.map((row) => [row.userId, row._count]));
   }
 
   create(userId: string, input: SaveWorkoutSessionInput): Promise<WorkoutSession | null> {

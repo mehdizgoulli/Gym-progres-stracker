@@ -101,7 +101,7 @@ describe('Dashboard', () => {
   it('helps new users get started instead of showing empty charts', async () => {
     vi.mocked(fetchTrainedExercises).mockResolvedValue([]);
     renderDashboard();
-    await screen.findByRole('link', { name: 'Log a workout' });
+    await screen.findByText(/appear here once you have logged a workout/);
     expect(fetchWeeklyVolume).not.toHaveBeenCalled();
   });
 

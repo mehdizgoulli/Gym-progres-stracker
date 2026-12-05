@@ -1,5 +1,6 @@
 import {
   exerciseSchema,
+  nextWorkoutSchema,
   pageSchema,
   problemDetailsSchema,
   workoutTemplateSchema,
@@ -11,6 +12,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { registerUser } from '../factories/auth.factory.js';
+import { exerciseLog, sessionBody } from '../factories/session.factory.js';
 import { createExercise, createTemplate, templateItem } from '../factories/workout.factory.js';
 import { apiAs } from '../support/http.js';
 import type { UserApi } from '../support/http.js';
@@ -50,11 +52,34 @@ describe('Workout templates (integration)', () => {
   const exerciseIds = (template: { exercises: { exercise: { id: string } }[] }) =>
     template.exercises.map((item) => item.exercise.id);
 
+  it('suggests whose turn it is, from the own templates and workouts only', async () => {
+    const next = async (api: UserApi) =>
+      nextWorkoutSchema.parse((await api.get('/workout-templates/next').expect(200)).body).next;
+    const [push, pull] = [
+      await createTemplate(alice, [globalIds[0]], 'Push'),
+      await createTemplate(alice, [globalIds[1]], 'Pull'),
+    ];
+    expect(await next(bob)).toBeNull();
+    expect(await next(alice)).toEqual({ template: push, lastDoneOn: null });
+
+    const log = async (templateId: string, date: string) => {
+      const body = sessionBody([exerciseLog(globalIds[0], [60, 5])], { templateId, date });
+      await alice.post('/workout-sessions').send(body).expect(201);
+    };
+    const date = new Date().toISOString().slice(0, 10);
+    await log(push.id, date);
+    expect((await next(alice))?.template.id).toBe(pull.id);
+    await log(pull.id, '2020-01-01');
+    // Not used for years, so it is no longer part of the program.
+    expect(await next(alice)).toMatchObject({ template: { id: push.id }, lastDoneOn: date });
+  });
+
   it('requires authentication on every route', async () => {
     const server = request(app.getHttpServer());
     const url = `/api/v1/workout-templates/${aliceId}`;
     await server.get('/api/v1/workout-templates').expect(401);
     await server.post('/api/v1/workout-templates').send({}).expect(401);
+    await server.get('/api/v1/workout-templates/next').expect(401);
     await server.get(url).expect(401);
     await server.patch(url).send({}).expect(401);
     await server.delete(url).expect(401);
