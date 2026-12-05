@@ -13,6 +13,8 @@ const isCurrent = (pathname: string, href: string) =>
 /** A tab bar at the bottom of phones, a pill in the header from `md` on. */
 export function MainNav() {
   const pathname = usePathname();
+  // Training needs the whole screen, and the rest timer sits where the tab bar would be.
+  if (pathname.startsWith('/workouts/live')) return null;
   return (
     <nav
       aria-label="Main"

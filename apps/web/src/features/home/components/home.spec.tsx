@@ -102,8 +102,8 @@ describe('Home', () => {
     const tile = region('Today’s workout');
     await tile.findByText('Beat 80 kg × 5 on Bench press');
     tile.getByText('Up next, last done 3 days ago');
-    expect(tile.getByRole('link', { name: 'Log this workout' }).getAttribute('href')).toBe(
-      '/workouts/sessions/new?template=t1',
+    expect(tile.getByRole('link', { name: 'Start workout' }).getAttribute('href')).toBe(
+      '/workouts/live?template=t1',
     );
   });
 

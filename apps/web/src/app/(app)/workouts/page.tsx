@@ -12,9 +12,14 @@ export default function WorkoutsPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-4">
         <h1 className="heading-page">Workouts</h1>
-        <Button asChild>
-          <Link href="/workouts/sessions/new">Log a workout</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/workouts/sessions/new">Log a past workout</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/workouts/live">Start a workout</Link>
+          </Button>
+        </div>
       </div>
       <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
         <section className="min-w-0 space-y-4 lg:order-last">

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { FormError, FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/ui/password-input';
+import { clearLiveWorkouts } from '@/features/live';
 import { sessionManager } from '@/lib/auth/session';
 import { applyApiError, errorMessage } from '@/lib/form-errors';
 
@@ -67,6 +68,7 @@ export function LogoutEverywhereButton() {
   const logout = useMutation({
     mutationFn: logoutEverywhere,
     onSuccess: () => {
+      clearLiveWorkouts();
       sessionManager.end();
     },
   });

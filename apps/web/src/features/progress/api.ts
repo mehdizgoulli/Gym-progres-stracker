@@ -1,4 +1,5 @@
 import {
+  exerciseBestsListSchema,
   pageSchema,
   recordTimelineItemSchema,
   strengthTrendSchema,
@@ -7,6 +8,7 @@ import {
 } from '@gym/shared';
 import type {
   Exercise,
+  ExerciseBestsList,
   Page,
   ProgressRange,
   RecordTimelineItem,
@@ -20,6 +22,16 @@ import { toQueryString } from '@/lib/api/query-string';
 import { apiClient } from '@/lib/auth/session';
 
 const recordPageSchema = pageSchema(recordTimelineItemSchema);
+
+export function fetchBests(exerciseIds: string[], signal: AbortSignal): Promise<ExerciseBestsList> {
+  return apiClient.request(
+    `/progress/bests${toQueryString({ exerciseIds: exerciseIds.join(',') })}`,
+    {
+      schema: exerciseBestsListSchema,
+      signal,
+    },
+  );
+}
 
 export function fetchTrainedExercises(
   friendId: string | undefined,
