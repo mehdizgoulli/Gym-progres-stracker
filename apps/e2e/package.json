@@ -11,7 +11,7 @@
   "devDependencies": {
     "@gym/eslint-config": "workspace:*",
     "@gym/tsconfig": "workspace:*",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "eslint": "^9.39.5",
     "typescript": "~6.0.3"
